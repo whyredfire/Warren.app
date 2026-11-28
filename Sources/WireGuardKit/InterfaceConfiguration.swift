@@ -11,6 +11,9 @@ public struct InterfaceConfiguration {
     public var mtu: UInt16?
     public var dns = [DNSServer]()
     public var dnsSearch = [String]()
+    /// What each DNS server or search domain is, kept in the config as a comment after it.
+    /// Left out of `==`, so that changing only a label doesn't restart the tunnel.
+    public var dnsLabels = [String: String]()
 
     public init(privateKey: PrivateKey) {
         self.privateKey = privateKey

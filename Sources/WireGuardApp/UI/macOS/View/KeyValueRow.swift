@@ -80,6 +80,8 @@ class EditableKeyValueRow: NSView {
         if let valueImageView = valueImageView {
             addSubview(valueImageView)
             valueImageView.translatesAutoresizingMaskIntoConstraints = false
+            // The value takes the width, not the image.
+            valueImageView.setContentHuggingPriority(.required, for: .horizontal)
             NSLayoutConstraint.activate([
                 valueImageView.centerYAnchor.constraint(equalTo: valueLabel.centerYAnchor),
                 valueImageView.leadingAnchor.constraint(equalTo: keyLabel.trailingAnchor, constant: spacing),

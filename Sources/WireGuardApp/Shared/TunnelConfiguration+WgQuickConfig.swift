@@ -43,11 +43,15 @@ extension TunnelConfiguration {
 
         var parserState = ParserState.notInASection
         var attributes = [String: String]()
+        var allowedIPLabels = [IPAddressRange: String]()
+        var dnsLabels = [String: String]()
 
         for (lineIndex, line) in lines.enumerated() {
             var trimmedLine: String
+            var comment = ""
             if let commentRange = line.range(of: "#") {
                 trimmedLine = String(line[..<commentRange.lowerBound])
+                comment = line[commentRange.upperBound...].trimmingCharacters(in: .whitespaces)
             } else {
                 trimmedLine = String(line)
             }
@@ -71,6 +75,13 @@ extension TunnelConfiguration {
                     } else {
                         attributes[key] = value
                     }
+                    // A comment labels the allowed IP on its line, when the line has only one.
+                    if key == "allowedips", !comment.isEmpty, let range = IPAddressRange(from: value) {
+                        allowedIPLabels[range] = comment
+                    }
+                    if key == "dns", !comment.isEmpty, !value.contains(",") {
+                        dnsLabels[DNSServer(from: value)?.stringRepresentation ?? value] = comment
+                    }
                     let interfaceSectionKeys: Set<String> = ["privatekey", "listenport", "address", "dns", "mtu"]
                     let peerSectionKeys: Set<String> = ["publickey", "presharedkey", "allowedips", "endpoint", "persistentkeepalive"]
                     if parserState == .inInterfaceSection {
@@ -92,11 +103,13 @@ extension TunnelConfiguration {
             if isLastLine || lowercasedLine == "[interface]" || lowercasedLine == "[peer]" {
                 // Previous section has ended; process the attributes collected so far
                 if parserState == .inInterfaceSection {
-                    let interface = try TunnelConfiguration.collate(interfaceAttributes: attributes)
+                    var interface = try TunnelConfiguration.collate(interfaceAttributes: attributes)
+                    interface.dnsLabels = dnsLabels
                     guard interfaceConfiguration == nil else { throw ParseError.multipleInterfaces }
                     interfaceConfiguration = interface
                 } else if parserState == .inPeerSection {
-                    let peer = try TunnelConfiguration.collate(peerAttributes: attributes)
+                    var peer = try TunnelConfiguration.collate(peerAttributes: attributes)
+                    peer.allowedIPLabels = allowedIPLabels
                     peerConfigurations.append(peer)
                 }
             }
@@ -104,9 +117,12 @@ extension TunnelConfiguration {
             if lowercasedLine == "[interface]" {
                 parserState = .inInterfaceSection
                 attributes.removeAll()
+                allowedIPLabels.removeAll()
+                dnsLabels.removeAll()
             } else if lowercasedLine == "[peer]" {
                 parserState = .inPeerSection
                 attributes.removeAll()
+                allowedIPLabels.removeAll()
             }
         }
 
@@ -133,12 +149,7 @@ extension TunnelConfiguration {
             let addressString = interface.addresses.map { $0.stringRepresentation }.joined(separator: ", ")
             output.append("Address = \(addressString)\n")
         }
-        if !interface.dns.isEmpty || !interface.dnsSearch.isEmpty {
-            var dnsLine = interface.dns.map { $0.stringRepresentation }
-            dnsLine.append(contentsOf: interface.dnsSearch)
-            let dnsString = dnsLine.joined(separator: ", ")
-            output.append("DNS = \(dnsString)\n")
-        }
+        output.append(Self.lines("DNS", interface.dns.map { $0.stringRepresentation } + interface.dnsSearch, labels: interface.dnsLabels))
         if let mtu = interface.mtu {
             output.append("MTU = \(mtu)\n")
         }
@@ -149,10 +160,8 @@ extension TunnelConfiguration {
             if let preSharedKey = peer.preSharedKey?.base64Key {
                 output.append("PresharedKey = \(preSharedKey)\n")
             }
-            if !peer.allowedIPs.isEmpty {
-                let allowedIPsString = peer.allowedIPs.map { $0.stringRepresentation }.joined(separator: ", ")
-                output.append("AllowedIPs = \(allowedIPsString)\n")
-            }
+            let allowedIPLabels = Dictionary(peer.allowedIPLabels.map { ($0.key.stringRepresentation, $0.value) }, uniquingKeysWith: { $1 })
+            output.append(Self.lines("AllowedIPs", peer.allowedIPs.map { $0.stringRepresentation }, labels: allowedIPLabels))
             if let endpoint = peer.endpoint {
                 output.append("Endpoint = \(endpoint.stringRepresentation)\n")
             }
@@ -162,6 +171,17 @@ extension TunnelConfiguration {
         }
 
         return output
+    }
+
+    /// The entries on one line, or one per line when any has a label, so that the label can follow it as a comment.
+    private static func lines(_ key: String, _ entries: [String], labels: [String: String]) -> String {
+        guard !entries.isEmpty else { return "" }
+        // A label must stay on its line.
+        let entryLabels = entries.map { labels[$0]?.components(separatedBy: .newlines).joined(separator: " ") ?? "" }
+        if entryLabels.allSatisfy(\.isEmpty) {
+            return "\(key) = \(entries.joined(separator: ", "))\n"
+        }
+        return zip(entries, entryLabels).map { entry, label in "\(key) = \(entry)\(label.isEmpty ? "" : " # \(label)")\n" }.joined()
     }
 
     private static func collate(interfaceAttributes attributes: [String: String]) throws -> InterfaceConfiguration {

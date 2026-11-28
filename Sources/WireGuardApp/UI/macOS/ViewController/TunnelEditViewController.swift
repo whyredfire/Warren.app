@@ -254,7 +254,7 @@ class TunnelEditViewController: NSViewController {
             tunnelViewModel.peersData[0][.allowedIPs] = modifiedAllowedIPs.joined(separator: ", ")
             let saveResult = tunnelViewModel.save()
             if case .saved(let modifiedTunnelConfiguration) = saveResult {
-                tunnelConfiguration = modifiedTunnelConfiguration
+                tunnelConfiguration = Self.copyingLabels(from: tunnelConfiguration, to: modifiedTunnelConfiguration)
             }
         }
 
@@ -317,10 +317,22 @@ class TunnelEditViewController: NSViewController {
         let isOn = excludePrivateIPsCheckbox.state == .on
         let tunnelViewModel = TunnelViewModel(tunnelConfiguration: tunnelConfiguration)
         tunnelViewModel.peersData.first?.excludePrivateIPsValueChanged(isOn: isOn, dnsServers: tunnelViewModel.interfaceData[.dns], oldDNSServers: dnsServersAddedToAllowedIPs)
-        if let modifiedConfig = tunnelViewModel.asWgQuickConfig() {
-            textView.setConfText(modifiedConfig)
+        if case .saved(let modifiedTunnelConfiguration) = tunnelViewModel.save() {
+            textView.setConfText(Self.copyingLabels(from: tunnelConfiguration, to: modifiedTunnelConfiguration).asWgQuickConfig())
             dnsServersAddedToAllowedIPs = isOn ? tunnelViewModel.interfaceData[.dns] : nil
         }
+    }
+
+    /// `TunnelViewModel` rebuilds the configuration from text fields, which have no labels.
+    private static func copyingLabels(from source: TunnelConfiguration, to target: TunnelConfiguration) -> TunnelConfiguration {
+        var interface = target.interface
+        interface.dnsLabels = source.interface.dnsLabels
+        let peers = target.peers.map { peer in
+            var peer = peer
+            peer.allowedIPLabels = source.peers.first { $0.publicKey == peer.publicKey }?.allowedIPLabels ?? [:]
+            return peer
+        }
+        return TunnelConfiguration(name: target.name, interface: interface, peers: peers)
     }
 }
 

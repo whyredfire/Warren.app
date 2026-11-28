@@ -7,6 +7,9 @@ public struct PeerConfiguration {
     public var publicKey: PublicKey
     public var preSharedKey: PreSharedKey?
     public var allowedIPs = [IPAddressRange]()
+    /// What each allowed IP is for, kept in the config as a comment after it.
+    /// Left out of `==`, so that changing only a label doesn't restart the tunnel.
+    public var allowedIPLabels = [IPAddressRange: String]()
     public var endpoint: Endpoint?
     public var persistentKeepAlive: UInt16?
     public var rxBytes: UInt64?

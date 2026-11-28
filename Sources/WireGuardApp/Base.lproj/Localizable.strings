@@ -385,6 +385,11 @@
 
 "macEditDiscard" = "Discard";
 "macEditSave" = "Save";
+"macEditAllowedIPsAddress" = "Address";
+"macEditAllowedIPsLabel" = "Label";
+"macEditDNSEntry" = "Server or search domain";
+"macEditAllowedIPsAdd" = "Add an allowed IP";
+"macEditAllowedIPsRemove" = "Remove the selected allowed IPs";
 
 "macAlertNameIsEmpty" = "Name is required";
 "macAlertDuplicateName (%@)" = "Another tunnel already exists with the name ‘%@’.";

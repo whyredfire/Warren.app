@@ -3,50 +3,25 @@
 
 import Cocoa
 
+/// Shows a tunnel as groups of rows: the interface, and each peer with a table of its allowed IPs.
 class TunnelDetailTableViewController: NSViewController {
-
-    private enum TableViewModelRow {
-        case interfaceFieldRow(TunnelViewModel.InterfaceField)
-        case peerFieldRow(peer: TunnelViewModel.PeerData, field: TunnelViewModel.PeerField)
-        case spacerRow
-
-        func localizedSectionKeyString() -> String {
-            switch self {
-            case .interfaceFieldRow: return tr("tunnelSectionTitleInterface")
-            case .peerFieldRow: return tr("tunnelSectionTitlePeer")
-            case .spacerRow: return ""
-            }
-        }
-
-        func isTitleRow() -> Bool {
-            switch self {
-            case .interfaceFieldRow(let field): return field == .name
-            case .peerFieldRow(_, let field): return field == .publicKey
-            case .spacerRow: return false
-            }
-        }
-    }
 
     static let interfaceFields: [TunnelViewModel.InterfaceField] = [
         .name, .status, .publicKey, .addresses,
-        .listenPort, .mtu, .dns, .toggleStatus
+        .listenPort, .mtu
     ]
 
     static let peerFields: [TunnelViewModel.PeerField] = [
-        .publicKey, .preSharedKey, .endpoint,
-        .allowedIPs, .persistentKeepAlive,
+        .publicKey, .preSharedKey, .endpoint, .persistentKeepAlive,
         .rxBytes, .txBytes, .lastHandshakeTime
     ]
 
-    let tableView: NSTableView = {
-        let tableView = NSTableView()
-        tableView.addTableColumn(NSTableColumn(identifier: NSUserInterfaceItemIdentifier("TunnelDetail")))
-        tableView.headerView = nil
-        tableView.rowSizeStyle = .medium
-        tableView.usesAutomaticRowHeights = true
-        tableView.backgroundColor = .clear
-        tableView.selectionHighlightStyle = .none
-        return tableView
+    private let contentStackView: NSStackView = {
+        let stackView = NSStackView()
+        stackView.orientation = .vertical
+        stackView.alignment = .leading
+        stackView.spacing = 6
+        return stackView
     }()
 
     let editButton: NSButton = {
@@ -55,6 +30,14 @@ class TunnelDetailTableViewController: NSViewController {
         button.setButtonType(.momentaryPushIn)
         button.bezelStyle = .rounded
         button.toolTip = tr("macToolTipEditTunnel")
+        return button
+    }()
+
+    let toggleStatusButton: NSButton = {
+        let button = NSButton()
+        button.setButtonType(.momentaryPushIn)
+        button.bezelStyle = .rounded
+        button.toolTip = tr("macToolTipToggleStatus")
         return button
     }()
 
@@ -74,17 +57,18 @@ class TunnelDetailTableViewController: NSViewController {
     let tunnelsManager: TunnelsManager
     let tunnel: TunnelContainer
 
-    var tunnelViewModel: TunnelViewModel {
-        didSet {
-            updateTableViewModelRowsBySection()
-            updateTableViewModelRows()
-        }
-    }
+    private var tunnelViewModel: TunnelViewModel
 
-    private var tableViewModelRowsBySection = [[(isVisible: Bool, modelRow: TableViewModelRow)]]()
-    private var tableViewModelRows = [TableViewModelRow]()
+    private let interfaceCard = DetailsCard()
+    private var interfaceValueRows = [TunnelViewModel.InterfaceField: EditableKeyValueRow]()
+    private var statusObservationTokens = [ObservationToken]()
+    private var peerCards = [DetailsCard]()
+    private var peerValueRows = [[TunnelViewModel.PeerField: EditableKeyValueRow]]()
+    private var dnsEditor: LabelledListEditor?
+    private var allowedIPsEditors = [PublicKey: LabelledListEditor]()
 
     private var statusObservationToken: ObservationToken?
+    private var toggleStatusObservationToken: ObservationToken?
     private var tunnelEditVC: TunnelEditViewController?
     private var reloadRuntimeConfigurationTask: Task<Void, Never>?
 
@@ -96,8 +80,6 @@ class TunnelDetailTableViewController: NSViewController {
         // A pull-down button shows its first item as its title.
         settingsMenu.insertItem(NSMenuItem(title: tr("macButtonSettings"), action: nil, keyEquivalent: ""), at: 0)
         settingsButton.menu = settingsMenu
-        updateTableViewModelRowsBySection()
-        updateTableViewModelRows()
         statusObservationToken = ObservationToken({ tunnel.status }) { [weak self] status in
             if status == .active {
                 self?.startUpdatingRuntimeConfiguration()
@@ -112,20 +94,39 @@ class TunnelDetailTableViewController: NSViewController {
     }
 
     override func loadView() {
-        tableView.dataSource = self
-        tableView.delegate = self
-
         editButton.target = self
         editButton.action = #selector(handleEditTunnelAction)
+        toggleStatusButton.target = self
+        toggleStatusButton.action = #selector(handleToggleActiveStatusAction)
+        let tunnel = tunnel
+        toggleStatusButton.title = Self.localizedToggleStatusActionText(for: tunnel)
+        toggleStatusObservationToken = ObservationToken({ tunnel.status }) { [weak toggleStatusButton] status in
+            toggleStatusButton?.title = Self.localizedToggleStatusActionText(for: tunnel)
+            toggleStatusButton?.isEnabled = status == .active || status == .inactive
+        }
 
-        let clipView = NSClipView()
-        clipView.documentView = tableView
+        let documentView = FlippedView()
+        documentView.addSubview(contentStackView)
+        contentStackView.translatesAutoresizingMaskIntoConstraints = false
+        let margin: CGFloat = 16
+        NSLayoutConstraint.activate([
+            contentStackView.topAnchor.constraint(equalTo: documentView.topAnchor, constant: margin),
+            contentStackView.bottomAnchor.constraint(equalTo: documentView.bottomAnchor, constant: -margin),
+            contentStackView.leadingAnchor.constraint(equalTo: documentView.leadingAnchor, constant: margin),
+            contentStackView.trailingAnchor.constraint(equalTo: documentView.trailingAnchor, constant: -margin)
+        ])
 
         let scrollView = NSScrollView()
-        scrollView.contentView = clipView // Set contentView before setting drawsBackground
         scrollView.drawsBackground = false
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
+        scrollView.documentView = documentView
+        documentView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            documentView.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor),
+            documentView.leadingAnchor.constraint(equalTo: scrollView.contentView.leadingAnchor),
+            documentView.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor)
+        ])
 
         let containerView = NSView()
         let bottomControlsContainer = NSLayoutGuide()
@@ -134,6 +135,8 @@ class TunnelDetailTableViewController: NSViewController {
         containerView.addSubview(scrollView)
         containerView.addSubview(editButton)
         containerView.addSubview(settingsButton)
+        containerView.addSubview(toggleStatusButton)
+        toggleStatusButton.translatesAutoresizingMaskIntoConstraints = false
         box.translatesAutoresizingMaskIntoConstraints = false
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         editButton.translatesAutoresizingMaskIntoConstraints = false
@@ -151,7 +154,9 @@ class TunnelDetailTableViewController: NSViewController {
             editButton.trailingAnchor.constraint(equalTo: bottomControlsContainer.trailingAnchor),
             bottomControlsContainer.bottomAnchor.constraint(equalTo: editButton.bottomAnchor, constant: 0),
             settingsButton.trailingAnchor.constraint(equalTo: editButton.leadingAnchor, constant: -8),
-            settingsButton.centerYAnchor.constraint(equalTo: editButton.centerYAnchor)
+            settingsButton.centerYAnchor.constraint(equalTo: editButton.centerYAnchor),
+            toggleStatusButton.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor, constant: -8),
+            toggleStatusButton.centerYAnchor.constraint(equalTo: editButton.centerYAnchor)
         ])
 
         NSLayoutConstraint.activate([
@@ -167,34 +172,176 @@ class TunnelDetailTableViewController: NSViewController {
         ])
 
         view = containerView
+        rebuild()
     }
 
-    func updateTableViewModelRowsBySection() {
-        var modelRowsBySection = [[(isVisible: Bool, modelRow: TableViewModelRow)]]()
-
-        var interfaceSection = [(isVisible: Bool, modelRow: TableViewModelRow)]()
-        for field in TunnelDetailTableViewController.interfaceFields {
-            let isStatus = field == .status || field == .toggleStatus
-            let isEmpty = tunnelViewModel.interfaceData[field].isEmpty
-            interfaceSection.append((isVisible: isStatus || !isEmpty, modelRow: .interfaceFieldRow(field)))
-        }
-        interfaceSection.append((isVisible: true, modelRow: .spacerRow))
-        modelRowsBySection.append(interfaceSection)
-
-        for peerData in tunnelViewModel.peersData {
-            var peerSection = [(isVisible: Bool, modelRow: TableViewModelRow)]()
-            for field in TunnelDetailTableViewController.peerFields {
-                peerSection.append((isVisible: !peerData[field].isEmpty, modelRow: .peerFieldRow(peer: peerData, field: field)))
+    /// Builds all the groups. Only a change in the peers or a saved edit needs this, since it ends the editing of allowed IPs.
+    private func rebuild() {
+        var views: [NSView] = [sectionTitle(tr("tunnelSectionTitleInterface")), interfaceCard]
+        fillInterfaceCard()
+        peerCards = []
+        peerValueRows = []
+        dnsEditor = makeDNSEditor()
+        allowedIPsEditors = [:]
+        let dnsViews = dnsEditor.map { [sectionTitle(TunnelViewModel.InterfaceField.dns.localizedUIString), $0] } ?? []
+        for (index, peerData) in tunnelViewModel.peersData.enumerated() {
+            let card = DetailsCard()
+            peerCards.append(card)
+            peerValueRows.append([:])
+            fillPeerCard(at: index)
+            views += [sectionTitle(tr("tunnelSectionTitlePeer")), card]
+            // The DNS servers go just above the first peer's allowed IPs.
+            if index == 0 {
+                views += dnsViews
             }
-            peerSection.append((isVisible: true, modelRow: .spacerRow))
-            modelRowsBySection.append(peerSection)
+            if let editor = makeAllowedIPsEditor(of: peerData) {
+                views += [sectionTitle(TunnelViewModel.PeerField.allowedIPs.localizedUIString), editor]
+            }
         }
-
-        tableViewModelRowsBySection = modelRowsBySection
+        if tunnelViewModel.peersData.isEmpty {
+            views += dnsViews
+        }
+        contentStackView.setViews(views, in: .top)
+        for view in views {
+            if view is DetailsCard || view is LabelledListEditor {
+                view.widthAnchor.constraint(equalTo: contentStackView.widthAnchor).isActive = true
+                contentStackView.setCustomSpacing(18, after: view)
+            }
+        }
     }
 
-    func updateTableViewModelRows() {
-        tableViewModelRows = tableViewModelRowsBySection.flatMap { $0.filter { $0.isVisible }.map { $0.modelRow } }
+    private func sectionTitle(_ title: String) -> NSView {
+        let label = NSTextField(labelWithString: title)
+        label.font = .systemFont(ofSize: 0, weight: .semibold)
+        // Lines up with the rows' text.
+        let container = NSStackView(views: [label])
+        container.edgeInsets = NSEdgeInsets(top: 0, left: DetailsCard.textInset + 2, bottom: 0, right: 0)
+        return container
+    }
+
+    private func fillInterfaceCard() {
+        interfaceValueRows = [:]
+        statusObservationTokens = []
+        let fields = Self.interfaceFields.filter { $0 == .status || !tunnelViewModel.interfaceData[$0].isEmpty }
+        interfaceCard.setRows(fields.map { field in
+            if field == .status {
+                return statusRow()
+            }
+            let row = KeyValueRow()
+            row.key = field.localizedUIString
+            row.value = tunnelViewModel.interfaceData[field]
+            interfaceValueRows[field] = row
+            return row
+        })
+    }
+
+    private func fillPeerCard(at index: Int) {
+        let peerData = tunnelViewModel.peersData[index]
+        var valueRows = [TunnelViewModel.PeerField: EditableKeyValueRow]()
+        let fields = Self.peerFields.filter { !peerData[$0].isEmpty }
+        peerCards[index].setRows(fields.map { field in
+            let row = KeyValueRow()
+            row.key = field.localizedUIString
+            row.value = Self.value(of: field, in: peerData)
+            valueRows[field] = row
+            return row
+        })
+        peerValueRows[index] = valueRows
+    }
+
+    private static func value(of field: TunnelViewModel.PeerField, in peerData: TunnelViewModel.PeerData) -> String {
+        switch field {
+        case .persistentKeepAlive: return tr(format: "tunnelPeerPersistentKeepaliveValue (%@)", peerData[field])
+        case .preSharedKey: return tr("tunnelPeerPresharedKeyEnabled")
+        default: return peerData[field]
+        }
+    }
+
+    private func statusRow() -> NSView {
+        let row = KeyValueImageRow()
+        row.key = tr("tunnelInterfaceStatus")
+        let tunnel = tunnel
+        row.value = Self.localizedStatusDescription(for: tunnel)
+        row.valueImage = Self.image(for: tunnel)
+        statusObservationTokens.append(ObservationToken({ tunnel.status }) { [weak row] _ in
+            row?.value = Self.localizedStatusDescription(for: tunnel)
+            row?.valueImage = Self.image(for: tunnel)
+        })
+        return row
+    }
+
+    // The editors edit the saved configuration, which has the labels, unlike the runtime one.
+
+    private func makeAllowedIPsEditor(of peerData: TunnelViewModel.PeerData) -> LabelledListEditor? {
+        guard let peer = tunnel.tunnelConfiguration?.peers.first(where: { $0.publicKey == peerData.publicKey }) else { return nil }
+        let editor = LabelledListEditor(entryTitle: tr("macEditAllowedIPsAddress"), entryPlaceholder: "10.0.0.0/24") { IPAddressRange(from: $0) != nil }
+        editor.load(Self.allowedIPRows(of: peer))
+        let publicKey = peer.publicKey
+        editor.onChange = { [weak self] rows in
+            guard let self = self, var peer = self.tunnel.tunnelConfiguration?.peers.first(where: { $0.publicKey == publicKey }) else { return }
+            peer.allowedIPs = rows.compactMap { IPAddressRange(from: $0.entry) }
+            peer.allowedIPLabels = Dictionary(rows.filter { !$0.label.isEmpty }.compactMap { row in IPAddressRange(from: row.entry).map { ($0, row.label) } },
+                                              uniquingKeysWith: { $1 })
+            self.saveInPlace(reloadingAllowedIPs: false) { $0.replacingPeer(peer) }
+        }
+        allowedIPsEditors[publicKey] = editor
+        return editor
+    }
+
+    private func makeDNSEditor() -> LabelledListEditor? {
+        guard let interface = tunnel.tunnelConfiguration?.interface else { return nil }
+        let editor = LabelledListEditor(entryTitle: tr("macEditDNSEntry"), entryPlaceholder: "1.1.1.1", isValid: Self.isValidDNSEntry)
+        editor.load(Self.dnsRows(of: interface))
+        editor.onChange = { [weak self] rows in
+            self?.saveInPlace(reloadingAllowedIPs: true) { $0.replacingDNS(rows) }
+        }
+        return editor
+    }
+
+
+    private static func allowedIPRows(of peer: PeerConfiguration) -> [LabelledListEditor.Row] {
+        return peer.allowedIPs.map { ($0.stringRepresentation, peer.allowedIPLabels[$0] ?? "") }
+    }
+
+    private static func dnsRows(of interface: InterfaceConfiguration) -> [LabelledListEditor.Row] {
+        return (interface.dns.map { $0.stringRepresentation } + interface.dnsSearch).map { ($0, interface.dnsLabels[$0] ?? "") }
+    }
+
+    /// A DNS server, or a search domain, which can't hold what separates the entries of a config line.
+    private static func isValidDNSEntry(_ entry: String) -> Bool {
+        return !entry.isEmpty && entry.rangeOfCharacter(from: CharacterSet.whitespaces.union(CharacterSet(charactersIn: ",#=[]"))) == nil
+    }
+
+    /// Saves an edit made in place to the saved configuration.
+    /// A DNS edit can change the allowed IPs too, routing the DNS servers, which then show; an allowed IPs edit must not reload the table being edited.
+    private func saveInPlace(reloadingAllowedIPs: Bool, _ change: (TunnelConfiguration) -> TunnelConfiguration) {
+        guard let saved = tunnel.tunnelConfiguration else { return }
+        let modified = change(saved)
+        modified.name = tunnel.name
+        if tunnel.isSplitDNSEnabled && (modified.interface.dns.isEmpty || modified.interface.dnsSearch.isEmpty) {
+            ErrorPresenter.showErrorAlert(title: tr("alertSplitDNSRequiresSearchDomainsTitle"), message: tr("alertSplitDNSRequiresSearchDomainsMessage"), from: self)
+            reloadEditors(from: saved)
+            return
+        }
+        tunnelsManager.modify(tunnel: tunnel, tunnelConfiguration: modified) { [weak self] error in
+            guard let self = self, let current = self.tunnel.tunnelConfiguration else { return }
+            if let error = error {
+                ErrorPresenter.showErrorAlert(error: error, from: self)
+                // The tunnel kept its configuration.
+                self.reloadEditors(from: current)
+                return
+            }
+            for peer in current.peers where reloadingAllowedIPs && Set(peer.allowedIPs) != Set(saved.peers.first { $0.publicKey == peer.publicKey }?.allowedIPs ?? []) {
+                self.allowedIPsEditors[peer.publicKey]?.load(Self.allowedIPRows(of: peer))
+            }
+        }
+    }
+
+    private func reloadEditors(from configuration: TunnelConfiguration) {
+        dnsEditor?.load(Self.dnsRows(of: configuration.interface))
+        for peer in configuration.peers {
+            allowedIPsEditors[peer.publicKey]?.load(Self.allowedIPRows(of: peer))
+        }
     }
 
     @objc func handleEditTunnelAction() {
@@ -236,99 +383,35 @@ class TunnelDetailTableViewController: NSViewController {
         stopUpdatingRuntimeConfiguration()
     }
 
+    /// Shows the changes in the runtime configuration, ignoring any change in the peers' order.
+    /// Changed values update in place, and a row appearing or going away rebuilds only its group.
     func applyTunnelConfiguration(tunnelConfiguration: TunnelConfiguration) {
-        // Incorporates changes from tunnelConfiguation. Ignores any changes in peer ordering.
-
-        let tableView = self.tableView
-
-        func handleSectionFieldsModified<T>(fields: [T], modelRowsInSection: [(isVisible: Bool, modelRow: TableViewModelRow)], rowOffset: Int, changes: [T: TunnelViewModel.Changes.FieldChange]) {
-            var modifiedRowIndices = IndexSet()
-            for (index, field) in fields.enumerated() {
-                guard let change = changes[field] else { continue }
-                if case .modified = change {
-                    let row = modelRowsInSection[0 ..< index].filter { $0.isVisible }.count
-                    modifiedRowIndices.insert(rowOffset + row)
-                }
-            }
-            if !modifiedRowIndices.isEmpty {
-                tableView.reloadData(forRowIndexes: modifiedRowIndices, columnIndexes: IndexSet(integer: 0))
-            }
+        let changes = tunnelViewModel.applyConfiguration(other: tunnelConfiguration)
+        guard isViewLoaded else { return }
+        if !changes.peersRemovedIndices.isEmpty || !changes.peersInsertedIndices.isEmpty || peerCards.count != tunnelViewModel.peersData.count {
+            rebuild()
+            return
         }
-
-        func handleSectionFieldsAddedOrRemoved<T>(fields: [T], modelRowsInSection: inout [(isVisible: Bool, modelRow: TableViewModelRow)], rowOffset: Int, changes: [T: TunnelViewModel.Changes.FieldChange]) {
-            for (index, field) in fields.enumerated() {
-                guard let change = changes[field] else { continue }
-                let row = modelRowsInSection[0 ..< index].filter { $0.isVisible }.count
-                switch change {
-                case .added:
-                    tableView.insertRows(at: IndexSet(integer: rowOffset + row), withAnimation: .effectFade)
-                    modelRowsInSection[index].isVisible = true
-                case .removed:
-                    tableView.removeRows(at: IndexSet(integer: rowOffset + row), withAnimation: .effectFade)
-                    modelRowsInSection[index].isVisible = false
-                case .modified:
-                    break
-                }
-            }
+        func addsOrRemovesRows<Field>(_ changes: [Field: TunnelViewModel.Changes.FieldChange]) -> Bool {
+            return changes.values.contains { $0 == .added || $0 == .removed }
         }
-
-        let changes = self.tunnelViewModel.applyConfiguration(other: tunnelConfiguration)
-
-        if !changes.interfaceChanges.isEmpty {
-            handleSectionFieldsModified(fields: TunnelDetailTableViewController.interfaceFields,
-                                        modelRowsInSection: self.tableViewModelRowsBySection[0],
-                                        rowOffset: 0, changes: changes.interfaceChanges)
+        if addsOrRemovesRows(changes.interfaceChanges) {
+            fillInterfaceCard()
+        } else {
+            for field in changes.interfaceChanges.keys {
+                interfaceValueRows[field]?.value = tunnelViewModel.interfaceData[field]
+            }
         }
         for (peerIndex, peerChanges) in changes.peerChanges {
-            let sectionIndex = 1 + peerIndex
-            let rowOffset = self.tableViewModelRowsBySection[0 ..< sectionIndex].flatMap { $0.filter { $0.isVisible } }.count
-            handleSectionFieldsModified(fields: TunnelDetailTableViewController.peerFields,
-                                        modelRowsInSection: self.tableViewModelRowsBySection[sectionIndex],
-                                        rowOffset: rowOffset, changes: peerChanges)
-        }
-
-        let isAnyInterfaceFieldAddedOrRemoved = changes.interfaceChanges.contains { $0.value == .added || $0.value == .removed }
-        let isAnyPeerFieldAddedOrRemoved = changes.peerChanges.contains { $0.changes.contains { $0.value == .added || $0.value == .removed } }
-
-        if isAnyInterfaceFieldAddedOrRemoved || isAnyPeerFieldAddedOrRemoved || !changes.peersRemovedIndices.isEmpty || !changes.peersInsertedIndices.isEmpty {
-            tableView.beginUpdates()
-            if isAnyInterfaceFieldAddedOrRemoved {
-                handleSectionFieldsAddedOrRemoved(fields: TunnelDetailTableViewController.interfaceFields,
-                                                  modelRowsInSection: &self.tableViewModelRowsBySection[0],
-                                                  rowOffset: 0, changes: changes.interfaceChanges)
-            }
-            if isAnyPeerFieldAddedOrRemoved {
-                for (peerIndex, peerChanges) in changes.peerChanges {
-                    let sectionIndex = 1 + peerIndex
-                    let rowOffset = self.tableViewModelRowsBySection[0 ..< sectionIndex].flatMap { $0.filter { $0.isVisible } }.count
-                    handleSectionFieldsAddedOrRemoved(fields: TunnelDetailTableViewController.peerFields, modelRowsInSection: &self.tableViewModelRowsBySection[sectionIndex], rowOffset: rowOffset, changes: peerChanges)
+            // The allowed IPs show the saved configuration, in their own table.
+            let peerChanges = peerChanges.filter { $0.key != .allowedIPs }
+            if addsOrRemovesRows(peerChanges) {
+                fillPeerCard(at: peerIndex)
+            } else {
+                for field in peerChanges.keys {
+                    peerValueRows[peerIndex][field]?.value = Self.value(of: field, in: tunnelViewModel.peersData[peerIndex])
                 }
             }
-            if !changes.peersRemovedIndices.isEmpty {
-                for peerIndex in changes.peersRemovedIndices {
-                    let sectionIndex = 1 + peerIndex
-                    let rowOffset = self.tableViewModelRowsBySection[0 ..< sectionIndex].flatMap { $0.filter { $0.isVisible } }.count
-                    let count = self.tableViewModelRowsBySection[sectionIndex].filter { $0.isVisible }.count
-                    self.tableView.removeRows(at: IndexSet(integersIn: rowOffset ..< rowOffset + count), withAnimation: .effectFade)
-                    self.tableViewModelRowsBySection.remove(at: sectionIndex)
-                }
-            }
-            if !changes.peersInsertedIndices.isEmpty {
-                for peerIndex in changes.peersInsertedIndices {
-                    let peerData = self.tunnelViewModel.peersData[peerIndex]
-                    let sectionIndex = 1 + peerIndex
-                    let rowOffset = self.tableViewModelRowsBySection[0 ..< sectionIndex].flatMap { $0.filter { $0.isVisible } }.count
-                    var modelRowsInSection: [(isVisible: Bool, modelRow: TableViewModelRow)] = TunnelDetailTableViewController.peerFields.map {
-                        (isVisible: !peerData[$0].isEmpty, modelRow: .peerFieldRow(peer: peerData, field: $0))
-                    }
-                    modelRowsInSection.append((isVisible: true, modelRow: .spacerRow))
-                    let count = modelRowsInSection.filter { $0.isVisible }.count
-                    self.tableView.insertRows(at: IndexSet(integersIn: rowOffset ..< rowOffset + count), withAnimation: .effectFade)
-                    self.tableViewModelRowsBySection.insert(modelRowsInSection, at: sectionIndex)
-                }
-            }
-            updateTableViewModelRows()
-            tableView.endUpdates()
         }
     }
 
@@ -353,78 +436,6 @@ class TunnelDetailTableViewController: NSViewController {
         reloadRuntimeConfiguration()
         reloadRuntimeConfigurationTask?.cancel()
         reloadRuntimeConfigurationTask = nil
-    }
-
-}
-
-extension TunnelDetailTableViewController: NSTableViewDataSource {
-    func numberOfRows(in tableView: NSTableView) -> Int {
-        return tableViewModelRows.count
-    }
-}
-
-extension TunnelDetailTableViewController: NSTableViewDelegate {
-    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        let modelRow = tableViewModelRows[row]
-        switch modelRow {
-        case .interfaceFieldRow(let field):
-            if field == .status {
-                return statusCell()
-            } else if field == .toggleStatus {
-                return toggleStatusCell()
-            } else {
-                let cell: KeyValueRow = tableView.dequeueReusableCell()
-                let localizedKeyString = modelRow.isTitleRow() ? modelRow.localizedSectionKeyString() : field.localizedUIString
-                cell.key = tr(format: "macFieldKey (%@)", localizedKeyString)
-                cell.value = tunnelViewModel.interfaceData[field]
-                cell.isKeyInBold = modelRow.isTitleRow()
-                return cell
-            }
-        case .peerFieldRow(let peerData, let field):
-            let cell: KeyValueRow = tableView.dequeueReusableCell()
-            let localizedKeyString = modelRow.isTitleRow() ? modelRow.localizedSectionKeyString() : field.localizedUIString
-            cell.key = tr(format: "macFieldKey (%@)", localizedKeyString)
-            if field == .persistentKeepAlive {
-                cell.value = tr(format: "tunnelPeerPersistentKeepaliveValue (%@)", peerData[field])
-            } else if field == .preSharedKey {
-                cell.value = tr("tunnelPeerPresharedKeyEnabled")
-            } else {
-                cell.value = peerData[field]
-            }
-            cell.isKeyInBold = modelRow.isTitleRow()
-            return cell
-        case .spacerRow:
-            let spacer = NSView()
-            spacer.heightAnchor.constraint(equalToConstant: tableView.rowHeight).isActive = true
-            return spacer
-        }
-    }
-
-    func statusCell() -> NSView {
-        let cell: KeyValueImageRow = tableView.dequeueReusableCell()
-        cell.key = tr(format: "macFieldKey (%@)", tr("tunnelInterfaceStatus"))
-        cell.value = TunnelDetailTableViewController.localizedStatusDescription(for: tunnel)
-        cell.valueImage = TunnelDetailTableViewController.image(for: tunnel)
-        cell.statusObservationToken = ObservationToken({ [tunnel] in tunnel.status }) { [weak cell, tunnel] _ in
-            cell?.value = TunnelDetailTableViewController.localizedStatusDescription(for: tunnel)
-            cell?.valueImage = TunnelDetailTableViewController.image(for: tunnel)
-        }
-        return cell
-    }
-
-    func toggleStatusCell() -> NSView {
-        let cell: ButtonRow = tableView.dequeueReusableCell()
-        cell.buttonTitle = TunnelDetailTableViewController.localizedToggleStatusActionText(for: tunnel)
-        cell.isButtonEnabled = (tunnel.status == .active || tunnel.status == .inactive)
-        cell.buttonToolTip = tr("macToolTipToggleStatus")
-        cell.onButtonClicked = { [weak self] in
-            self?.handleToggleActiveStatusAction()
-        }
-        cell.statusObservationToken = ObservationToken({ [tunnel] in tunnel.status }) { [weak cell, tunnel] status in
-            cell?.buttonTitle = TunnelDetailTableViewController.localizedToggleStatusActionText(for: tunnel)
-            cell?.isButtonEnabled = (status == .active || status == .inactive)
-        }
-        return cell
     }
 
     private static func localizedStatusDescription(for tunnel: TunnelContainer) -> String {
@@ -463,13 +474,18 @@ extension TunnelDetailTableViewController: NSTableViewDelegate {
 extension TunnelDetailTableViewController: TunnelEditViewControllerDelegate {
     func tunnelSaved(tunnel: TunnelContainer) {
         tunnelViewModel = TunnelViewModel(tunnelConfiguration: tunnel.tunnelConfiguration)
-        updateTableViewModelRowsBySection()
-        updateTableViewModelRows()
-        tableView.reloadData()
+        rebuild()
         self.tunnelEditVC = nil
     }
 
     func tunnelEditingCancelled() {
         self.tunnelEditVC = nil
+    }
+}
+
+/// Lays out the groups from the top.
+private class FlippedView: NSView {
+    override var isFlipped: Bool {
+        return true
     }
 }
