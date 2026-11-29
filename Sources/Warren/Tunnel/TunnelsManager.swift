@@ -32,6 +32,8 @@ class TunnelsManager {
     private var restoration: Task<Void, Never>?
     private var orderUpdate: Task<Void, Never>?
     private var isAddingMultiple = false
+    /// Nil until the network is known.
+    private var currentNetwork: NetworkIdentity?
 
     private init(tunnels: [TunnelContainer], unreadableTunnels: [String: TunnelStore.Tunnel]) {
         self.tunnels = tunnels
@@ -56,7 +58,7 @@ class TunnelsManager {
                 return nil
             }
             positions[name] = tunnel.position
-            return TunnelContainer(configuration: configuration, isSplitDNSEnabled: tunnel.isSplitDNSEnabled)
+            return TunnelContainer(configuration: configuration, isSplitDNSEnabled: tunnel.isSplitDNSEnabled, onDemand: tunnel.onDemand)
         }.sorted { isInListOrder(($0.name, positions[$0.name]), ($1.name, positions[$1.name])) }
 
         let manager = TunnelsManager(tunnels: tunnels, unreadableTunnels: unreadableTunnels)
@@ -336,6 +338,47 @@ class TunnelsManager {
         }
     }
 
+    /// Applies the tunnels' rules for the new network. A tunnel turned on or off by hand stays so until then.
+    func networkChanged(to network: NetworkIdentity) {
+        wg_log(.info, message: "Network changed: \(network)")
+        currentNetwork = network
+        applyOnDemandRules(to: tunnels)
+    }
+
+    /// Applies the rule straight away, so that it shows working.
+    func setOnDemand(_ rule: OnDemandRule?, for tunnel: TunnelContainer) -> TunnelsManagerError? {
+        let oldRule = tunnel.onDemand
+        tunnel.onDemand = rule
+        do {
+            try save()
+        } catch {
+            tunnel.onDemand = oldRule
+            return .systemErrorOnModifyTunnel(systemError: error)
+        }
+        applyOnDemandRules(to: [tunnel])
+        return nil
+    }
+
+    /// Without the alerts and the helper's installation that turning a tunnel on by hand can bring.
+    private func applyOnDemandRules(to tunnels: [TunnelContainer]) {
+        guard let network = currentNetwork else { return }
+        for tunnel in tunnels {
+            guard let wantsOn = tunnel.onDemand?.wantsTunnel(on: network) else { continue }
+            if wantsOn && tunnel.status == .inactive, let configuration = tunnel.tunnelConfiguration {
+                wg_log(.info, message: "Turning on tunnel '\(tunnel.name)' for this network")
+                let activation = activate(tunnel, with: configuration, canInstallHelper: false)
+                Task {
+                    if let error = await activation.value {
+                        wg_log(.error, message: "Turning on tunnel '\(tunnel.name)' for this network failed: \(error.localizedDescription)")
+                    }
+                }
+            } else if !wantsOn && (tunnel.status == .active || tunnel.status == .activating) {
+                wg_log(.info, message: "Turning off tunnel '\(tunnel.name)' for this network")
+                startDeactivation(of: tunnel)
+            }
+        }
+    }
+
     var isHelperConnected: Bool {
         helper != nil
     }
@@ -426,7 +469,7 @@ class TunnelsManager {
         for (position, tunnel) in tunnels.enumerated() {
             guard let configuration = tunnel.tunnelConfiguration else { continue }
             stored[tunnel.name] = TunnelStore.Tunnel(config: configuration.asWgQuickConfig(), isSplitDNSEnabled: tunnel.isSplitDNSEnabled,
-                                                     position: position)
+                                                     position: position, onDemand: tunnel.onDemand)
         }
         // The unreadable tunnels go after the others.
         let unreadable = unreadableTunnels.filter { name, _ in !tunnels.contains { $0.name == name } }.sorted {
@@ -505,12 +548,14 @@ class TunnelContainer: NSObject {
 
     @ObservationIgnored fileprivate(set) var tunnelConfiguration: TunnelConfiguration?
     @ObservationIgnored fileprivate(set) var isSplitDNSEnabled: Bool
+    @ObservationIgnored fileprivate(set) var onDemand: OnDemandRule?
     @ObservationIgnored fileprivate weak var manager: TunnelsManager?
 
-    fileprivate init(configuration: TunnelConfiguration, isSplitDNSEnabled: Bool) {
+    fileprivate init(configuration: TunnelConfiguration, isSplitDNSEnabled: Bool, onDemand: OnDemandRule? = nil) {
         name = configuration.name ?? "Unnamed"
         tunnelConfiguration = configuration
         self.isSplitDNSEnabled = isSplitDNSEnabled
+        self.onDemand = onDemand
         super.init()
     }
 

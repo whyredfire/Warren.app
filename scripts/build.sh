@@ -55,10 +55,16 @@ for item in XPCServices/Installer.xpc XPCServices/Downloader.xpc Autoupdate Upda
 done
 codesign --force --options runtime --sign "$SIGN_IDENTITY" "$APP/Contents/Frameworks/Sparkle.framework"
 codesign --force --options runtime --sign "$SIGN_IDENTITY" --identifier "$HELPER_LABEL" "$HELPER"
+ENTITLEMENTS=Sources/Warren/UI/macOS/Warren.entitlements
 case "$SIGN_IDENTITY" in
-    "Developer ID Application:"*) codesign --force --options runtime --sign "$SIGN_IDENTITY" "$APP" ;;
-    *) codesign --force --options runtime --sign "$SIGN_IDENTITY" --entitlements Sources/Warren/UI/macOS/Warren.entitlements "$APP" ;;
+    "Developer ID Application:"*)
+        # A Developer ID ties Sparkle to the app by its team, so the app only needs Location access.
+        cp "$ENTITLEMENTS" build/Warren.entitlements
+        /usr/libexec/PlistBuddy -c "Delete :com.apple.security.cs.disable-library-validation" build/Warren.entitlements
+        ENTITLEMENTS=build/Warren.entitlements
+        ;;
 esac
+codesign --force --options runtime --sign "$SIGN_IDENTITY" --entitlements "$ENTITLEMENTS" "$APP"
 codesign --verify --deep --strict "$APP"
 
 echo "Built $APP $VERSION ($BUILD)"

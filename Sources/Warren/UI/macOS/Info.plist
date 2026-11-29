@@ -32,6 +32,10 @@
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Karan Parashar</string>
+	<key>NSLocationUsageDescription</key>
+	<string>macOS shares the name of your Wi-Fi network only with apps that have Location access. Warren uses the name to turn tunnels on or off by network, and never reads or stores your location.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>macOS shares the name of your Wi-Fi network only with apps that have Location access. Warren uses the name to turn tunnels on or off by network, and never reads or stores your location.</string>
 	<key>NSPrincipalClass</key>
 	<string>Warren.Application</string>
 	<key>SUEnableAutomaticChecks</key>

@@ -84,6 +84,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.tunnelsTracker = tunnelsTracker
                 self.statusItemController = statusItemController
 
+                NetworkWatcher.shared.onChange = { [weak tunnelsManager] network in
+                    tunnelsManager?.networkChanged(to: network)
+                }
+                NetworkWatcher.shared.start()
+
                 if !isLaunchedAtLogin {
                     self.showManageTunnelsWindow(completion: nil)
                 }

@@ -66,6 +66,14 @@ class TunnelDetailTableViewController: NSViewController {
     private var peerValueRows = [[TunnelViewModel.PeerField: EditableKeyValueRow]]()
     private var dnsEditor: LabelledListEditor?
     private let warningsView = WarningsView()
+    private let onDemandStack: NSStackView = {
+        let stackView = NSStackView()
+        stackView.orientation = .vertical
+        stackView.alignment = .leading
+        stackView.spacing = 6
+        return stackView
+    }()
+    private var authorizationObserver: NSObjectProtocol?
     private var allowedIPsEditors = [PublicKey: LabelledListEditor]()
 
     private var statusObservationToken: ObservationToken?
@@ -78,6 +86,9 @@ class TunnelDetailTableViewController: NSViewController {
         self.tunnel = tunnel
         tunnelViewModel = TunnelViewModel(tunnelConfiguration: tunnel.tunnelConfiguration)
         super.init(nibName: nil, bundle: nil)
+        authorizationObserver = NotificationCenter.default.addObserver(forName: NetworkWatcher.authorizationDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.fillOnDemand() }
+        }
         statusObservationToken = ObservationToken({ tunnel.status }) { [weak self] status in
             if status == .active {
                 self?.startUpdatingRuntimeConfiguration()
@@ -182,7 +193,7 @@ class TunnelDetailTableViewController: NSViewController {
         peerValueRows = []
         dnsEditor = makeDNSEditor()
         allowedIPsEditors = [:]
-        let dnsViews = dnsEditor.map { [sectionTitle(TunnelViewModel.InterfaceField.dns.localizedUIString), $0] } ?? []
+        let dnsViews = dnsEditor.map { [sectionTitle(TunnelViewModel.InterfaceField.dns.localizedUIString), $0, splitDNSGroup()] } ?? []
         for (index, peerData) in tunnelViewModel.peersData.enumerated() {
             let card = DetailsCard()
             peerCards.append(card)
@@ -200,12 +211,207 @@ class TunnelDetailTableViewController: NSViewController {
         if tunnelViewModel.peersData.isEmpty {
             views += dnsViews
         }
+        views += [sectionTitle(tr("macOnDemandSectionTitle")), onDemandStack]
+        fillOnDemand()
         contentStackView.setViews(views, in: .top)
         for view in views {
-            if view is DetailsCard || view is LabelledListEditor || view is WarningsView {
+            if view is DetailsCard || view is LabelledListEditor || view is WarningsView || view === onDemandStack || view.identifier == Self.groupIdentifier {
                 view.widthAnchor.constraint(equalTo: contentStackView.widthAnchor).isActive = true
                 contentStackView.setCustomSpacing(18, after: view)
             }
+        }
+    }
+
+    // MARK: Turning on automatically
+
+    private func fillOnDemand() {
+        let rule = tunnel.onDemand ?? OnDemandRule()
+        let ethernetSwitch = NSSwitch()
+        ethernetSwitch.state = rule.ethernet ? .on : .off
+        ethernetSwitch.target = self
+        ethernetSwitch.action = #selector(ethernetSwitched(_:))
+        let wiFiSwitch = NSSwitch()
+        wiFiSwitch.state = rule.wiFi ? .on : .off
+        wiFiSwitch.target = self
+        wiFiSwitch.action = #selector(wiFiSwitched(_:))
+        var rows = [Self.controlRow(tr("macOnDemandEthernet"), [ethernetSwitch]), Self.controlRow(tr("macOnDemandWiFi"), [wiFiSwitch])]
+        if rule.wiFi {
+            let popup = NSPopUpButton(frame: .zero, pullsDown: false)
+            popup.addItems(withTitles: [tr("macOnDemandAnyNetwork"), tr("macOnDemandOnlyTheseNetworks"), tr("macOnDemandExceptTheseNetworks")])
+            popup.selectItem(at: Self.wiFiNetworksChoices.firstIndex(of: rule.wiFiNetworks) ?? 0)
+            popup.target = self
+            popup.action = #selector(wiFiNetworksChosen(_:))
+            var controls: [NSView] = [popup]
+            if rule.needsNetworkNames {
+                controls.insert(NSButton(title: tr("macOnDemandAddCurrentNetwork"), target: self, action: #selector(addCurrentNetwork)), at: 0)
+            }
+            rows.append(Self.controlRow(tr("macOnDemandWiFiNetworks"), controls))
+            if rule.needsNetworkNames, let locationRow = locationRow() {
+                rows.append(locationRow)
+            }
+        }
+        let card = DetailsCard()
+        card.setRows(rows)
+        var views: [NSView] = [card]
+        if rule.needsNetworkNames {
+            let editor = LabelledListEditor(entryTitle: tr("macOnDemandNetworkName"), entryPlaceholder: tr("macOnDemandNetworkName"),
+                                            isValid: { !$0.isEmpty && $0.utf8.count <= 32 })
+            editor.load(rule.networks.map { ($0.name, $0.label) })
+            // Not refilled, which would end the editing of the next row.
+            editor.onChange = { [weak self] rows in
+                self?.changeOnDemand(refilling: false) { $0.networks = rows.map { OnDemandRule.Network(name: $0.entry, label: $0.label) } }
+            }
+            views.append(editor)
+        }
+        views.append(Self.footer(tr("macOnDemandFooter")))
+        onDemandStack.setViews(views, in: .top)
+        for view in views {
+            view.widthAnchor.constraint(equalTo: onDemandStack.widthAnchor).isActive = true
+        }
+    }
+
+    private static let wiFiNetworksChoices: [OnDemandRule.WiFiNetworks] = [.any, .only, .except]
+
+    /// Marks the groups as wide as the details.
+    private static let groupIdentifier = NSUserInterfaceItemIdentifier("group")
+
+    private static func footer(_ text: String) -> NSView {
+        let label = NSTextField(wrappingLabelWithString: text)
+        label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        label.textColor = .secondaryLabelColor
+        let container = NSStackView(views: [label])
+        container.edgeInsets = NSEdgeInsets(top: 0, left: DetailsCard.textInset + 2, bottom: 0, right: DetailsCard.textInset + 2)
+        return container
+    }
+
+    // MARK: Split DNS
+
+    private func splitDNSGroup() -> NSView {
+        let splitDNSSwitch = NSSwitch()
+        splitDNSSwitch.state = tunnel.isSplitDNSEnabled ? .on : .off
+        splitDNSSwitch.target = self
+        splitDNSSwitch.action = #selector(splitDNSSwitched(_:))
+        let card = DetailsCard()
+        card.setRows([Self.controlRow(tr("tunnelEditSplitDNS"), [splitDNSSwitch])])
+        let group = NSStackView(views: [card, Self.footer(tr("tunnelEditSplitDNSTooltip"))])
+        group.orientation = .vertical
+        group.alignment = .leading
+        group.spacing = 6
+        group.identifier = Self.groupIdentifier
+        for view in group.views {
+            view.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
+        }
+        return group
+    }
+
+    @objc private func splitDNSSwitched(_ sender: NSSwitch) {
+        let isOn = sender.state == .on
+        guard let configuration = tunnel.tunnelConfiguration else { return }
+        if isOn && (configuration.interface.dns.isEmpty || configuration.interface.dnsSearch.isEmpty) {
+            ErrorPresenter.showErrorAlert(title: tr("alertSplitDNSRequiresSearchDomainsTitle"), message: tr("alertSplitDNSRequiresSearchDomainsMessage"), from: self)
+            sender.state = .off
+            return
+        }
+        tunnelsManager.modify(tunnel: tunnel, tunnelConfiguration: configuration, isSplitDNSEnabled: isOn) { [weak self] error in
+            guard let self, let error else { return }
+            ErrorPresenter.showErrorAlert(error: error, from: self)
+            sender.state = self.tunnel.isSplitDNSEnabled ? .on : .off
+        }
+    }
+
+    /// A title, with its controls at the trailing edge, as in System Settings.
+    static func controlRow(_ title: String, _ controls: [NSView]) -> NSView {
+        let label = NSTextField(labelWithString: title)
+        for control in controls {
+            (control as? NSControl)?.controlSize = control is NSSwitch ? .mini : .small
+        }
+        let row = NSStackView()
+        row.setViews([label], in: .leading)
+        row.setViews(controls, in: .trailing)
+        row.edgeInsets = NSEdgeInsets(top: 4, left: 0, bottom: 4, right: 0)
+        return row
+    }
+
+    /// Explains why names can't be read yet, unless Warren may read them.
+    private func locationRow() -> NSView? {
+        let button: NSButton
+        switch NetworkWatcher.shared.authorizationStatus {
+        case .notDetermined:
+            button = NSButton(title: tr("macOnDemandLocationAllow"), target: self, action: #selector(askForLocationAccess))
+        case .denied, .restricted:
+            button = NSButton(title: tr("macOnDemandLocationOpenSettings"), target: self, action: #selector(openLocationSettings))
+        default:
+            return nil
+        }
+        let label = NSTextField(labelWithString: tr("macOnDemandLocationNeeded"))
+        label.textColor = .secondaryLabelColor
+        return Self.controlRow("", [label, button])
+    }
+
+    private func changeOnDemand(refilling: Bool = true, _ change: (inout OnDemandRule) -> Void) {
+        var rule = tunnel.onDemand ?? OnDemandRule()
+        change(&rule)
+        if let error = tunnelsManager.setOnDemand(rule, for: tunnel) {
+            ErrorPresenter.showErrorAlert(error: error, from: self)
+        }
+        if refilling {
+            fillOnDemand()
+        }
+    }
+
+    @objc private func ethernetSwitched(_ sender: NSSwitch) {
+        changeOnDemand { $0.ethernet = sender.state == .on }
+    }
+
+    @objc private func wiFiSwitched(_ sender: NSSwitch) {
+        changeOnDemand { $0.wiFi = sender.state == .on }
+    }
+
+    @objc private func wiFiNetworksChosen(_ sender: NSPopUpButton) {
+        let choice = Self.wiFiNetworksChoices[sender.indexOfSelectedItem]
+        changeOnDemand { $0.wiFiNetworks = choice }
+        if choice != .any && NetworkWatcher.shared.authorizationStatus == .notDetermined {
+            askForLocationAccess()
+        }
+    }
+
+    @objc private func addCurrentNetwork() {
+        guard NetworkWatcher.shared.authorizationStatus == .authorizedAlways else {
+            askForLocationAccess()
+            return
+        }
+        guard let name = NetworkWatcher.shared.currentWiFiName else {
+            ErrorPresenter.showErrorAlert(title: tr("macOnDemandNoCurrentNetwork"), message: "", from: self)
+            return
+        }
+        changeOnDemand { rule in
+            if !rule.networks.contains(where: { $0.name == name }) {
+                rule.networks.append(OnDemandRule.Network(name: name, label: ""))
+            }
+        }
+    }
+
+    /// Says why before macOS asks, since Location access is a lot to ask for a network's name.
+    @objc private func askForLocationAccess() {
+        guard NetworkWatcher.shared.authorizationStatus == .notDetermined, let window = view.window else {
+            openLocationSettings()
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = tr("macOnDemandLocationAlertTitle")
+        alert.informativeText = tr("macOnDemandLocationAlertMessage")
+        alert.addButton(withTitle: tr("macOnDemandLocationAlertContinue"))
+        alert.addButton(withTitle: tr("macOnDemandLocationAlertNotNow"))
+        alert.beginSheetModal(for: window) { response in
+            if response == .alertFirstButtonReturn {
+                NetworkWatcher.shared.requestAccess()
+            }
+        }
+    }
+
+    @objc private func openLocationSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_LocationServices") {
+            NSWorkspace.shared.open(url)
         }
     }
 

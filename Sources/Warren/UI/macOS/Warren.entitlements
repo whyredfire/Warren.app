@@ -5,5 +5,8 @@
     <!-- Signatures without a Developer ID carry no team ID, so the hardened runtime would refuse to load Sparkle. -->
     <key>com.apple.security.cs.disable-library-validation</key>
     <true/>
+    <!-- Reading the Wi-Fi network's name needs Location Services. -->
+    <key>com.apple.security.personal-information.location</key>
+    <true/>
 </dict>
 </plist>

@@ -11,6 +11,7 @@ enum TunnelStore {
         var config: String
         var isSplitDNSEnabled: Bool
         var position: Int?
+        var onDemand: OnDemandRule?
     }
 
     /// The service the tunnels were kept under before the app was renamed to Warren.
