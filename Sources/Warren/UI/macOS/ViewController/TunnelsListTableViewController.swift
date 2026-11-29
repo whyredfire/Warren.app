@@ -81,6 +81,13 @@ class TunnelsListTableViewController: NSViewController {
         tableView.delegate = self
 
         tableView.doubleAction = #selector(listDoubleClicked(sender:))
+        let contextMenu = NSMenu()
+        contextMenu.items = [
+            NSMenuItem(title: tr("macMenuDuplicateTunnel"), action: #selector(handleDuplicateTunnelAction), keyEquivalent: ""),
+            NSMenuItem(title: tr("macMenuExportTunnel"), action: #selector(handleExportTunnelAction), keyEquivalent: "")
+        ]
+        contextMenu.items.forEach { $0.target = self }
+        tableView.menu = contextMenu
         tableView.toolTip = tr("macTunnelsListToolTip")
         tableView.registerForDraggedTypes([.tunnelRow])
         tableView.setDraggingSourceOperationMask(.move, forLocal: true)
@@ -264,6 +271,53 @@ class TunnelsListTableViewController: NSViewController {
         }
     }
 
+    /// The tunnel a right-click menu is for, or else the only one selected.
+    private var actionTunnel: TunnelContainer? {
+        let row = tableView.clickedRow >= 0 ? tableView.clickedRow : tableView.selectedRowIndexes.count == 1 ? tableView.selectedRow : -1
+        return row >= 0 && row < tunnelsManager.numberOfTunnels() ? tunnelsManager.tunnel(at: row) : nil
+    }
+
+    @objc func handleDuplicateTunnelAction() {
+        guard let tunnel = actionTunnel, let configuration = tunnel.tunnelConfiguration else { return }
+        let base = tr(format: "macDuplicateTunnelName (%@)", tunnel.name)
+        var name = base
+        for number in 2... where tunnelsManager.tunnel(named: name) != nil {
+            name = "\(base) \(number)"
+        }
+        let copy = TunnelConfiguration(name: name, interface: configuration.interface, peers: configuration.peers)
+        tunnelsManager.add(tunnelConfiguration: copy, isSplitDNSEnabled: tunnel.isSplitDNSEnabled) { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .success(let added):
+                if let index = self.tunnelsManager.index(of: added) {
+                    self.selectTunnel(at: index)
+                }
+            case .failure(let error):
+                ErrorPresenter.showErrorAlert(error: error, from: self)
+            }
+        }
+    }
+
+    @objc func handleExportTunnelAction() {
+        guard let tunnel = actionTunnel, let configuration = tunnel.tunnelConfiguration else { return }
+        PrivateDataConfirmation.confirmAccess(to: tr("macExportPrivateData")) { [weak self] in
+            guard let self, let window = self.view.window else { return }
+            let savePanel = NSSavePanel()
+            savePanel.allowedContentTypes = [UTType(filenameExtension: "conf") ?? .plainText]
+            savePanel.prompt = tr("macSheetButtonExportZip")
+            savePanel.nameFieldLabel = tr("macNameFieldExportTunnel")
+            savePanel.nameFieldStringValue = "\(tunnel.name).conf"
+            Task {
+                guard await savePanel.beginSheetModal(for: window) == .OK, let destinationURL = savePanel.url else { return }
+                do {
+                    try configuration.asWgQuickConfig().write(to: destinationURL, atomically: true, encoding: .utf8)
+                } catch {
+                    ErrorPresenter.showErrorAlert(title: tr("alertUnableToExportTunnelTitle"), message: error.localizedDescription, from: self)
+                }
+            }
+        }
+    }
+
     @objc func listDoubleClicked(sender: AnyObject) {
         let tunnelIndex = tableView.clickedRow
         guard tunnelIndex >= 0 && tunnelIndex < tunnelsManager.numberOfTunnels() else { return }
@@ -404,6 +458,10 @@ extension TunnelsListTableViewController: NSMenuItemValidation {
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(TunnelsListTableViewController.handleRemoveTunnelAction) {
             return !tableView.selectedRowIndexes.isEmpty
+        }
+        if menuItem.action == #selector(TunnelsListTableViewController.handleDuplicateTunnelAction)
+            || menuItem.action == #selector(TunnelsListTableViewController.handleExportTunnelAction) {
+            return actionTunnel != nil
         }
         return true
     }

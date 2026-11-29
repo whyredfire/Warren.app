@@ -330,6 +330,15 @@
 "macSettingsShowInDock" = "Show in Dock";
 "macSettingsShowInDockFooter" = "The Dock shows Warren only while its windows are open; hiding it there hides its menus too. Without the menu bar icon, open Warren from Spotlight or Applications to see its tunnels.";
 "macSettingsUpdates" = "Updates";
+"macSettingsHelper" = "Helper";
+"macSettingsHelperStatus" = "Status";
+"macSettingsHelperRunning" = "Running";
+"macSettingsHelperNotRunning" = "Not running";
+"macSettingsHelperNotInstalled" = "Not installed";
+"macSettingsHelperInstall" = "Install";
+"macSettingsHelperReinstall" = "Reinstall";
+"macSettingsHelperUninstall" = "Uninstall";
+"macSettingsHelperFooter" = "Runs the tunnels as an administrator: it creates their network interfaces and sets up their routes and DNS. Uninstalling it turns every tunnel off, and turning one on installs it again.";
 "macSettingsCheckForUpdatesAutomatically" = "Check for updates automatically";
 "macSettingsVersion (%@)" = "Version %@";
 "macMenuQuit" = "Quit Warren";
@@ -351,6 +360,11 @@
 "macMenuToggleStatus" = "Toggle Status";
 "macMenuEditTunnel" = "Edit…";
 "macMenuDeleteSelected" = "Delete Selected";
+"macMenuDuplicateTunnel" = "Duplicate";
+"macMenuExportTunnel" = "Export Tunnel…";
+"macDuplicateTunnelName (%@)" = "%@ copy";
+"macNameFieldExportTunnel" = "Export tunnel to:";
+"alertUnableToExportTunnelTitle" = "Unable to export tunnel";
 
 "macMenuWindow" = "Window";
 "macMenuMinimize" = "Minimize";

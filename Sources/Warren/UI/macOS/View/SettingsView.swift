@@ -11,14 +11,56 @@ private final class SettingsState {
     var showsDockIcon = AppDelegate.showsDockIcon
     var showsMenuBarIcon = AppDelegate.showsMenuBarIcon
 
+    var helperStatus = HelperStatus.notInstalled
+    var isChangingHelper = false
+    var helperError: String?
+
+    enum HelperStatus {
+        case running, notRunning, notInstalled
+    }
+
+    private var tunnelsManager: TunnelsManager? {
+        (NSApp.delegate as? AppDelegate)?.tunnelsManager
+    }
+
     func refresh() {
         launchesAtLogin = LaunchAtLogin.isEnabled
         checksForUpdates = AppUpdater.shared.automaticallyChecks
+        refreshHelperStatus()
+    }
+
+    private func refreshHelperStatus() {
+        guard let tunnelsManager else { return }
+        helperStatus = tunnelsManager.isHelperConnected ? .running : tunnelsManager.isHelperInstalled ? .notRunning : .notInstalled
+    }
+
+    /// Runs `change`, then waits for the app to connect to the helper, or lose it, before showing its status.
+    func changeHelper(expectingConnection: Bool, _ change: @escaping (TunnelsManager) async throws -> Void) {
+        guard let tunnelsManager, !isChangingHelper else { return }
+        isChangingHelper = true
+        helperError = nil
+        Task {
+            do {
+                try await change(tunnelsManager)
+                for _ in 0..<20 where tunnelsManager.isHelperConnected != expectingConnection {
+                    try await Task.sleep(for: .milliseconds(500))
+                }
+            } catch HelperInstallerError.cancelled {
+            } catch {
+                helperError = error.localizedDescription
+            }
+            isChangingHelper = false
+            refreshHelperStatus()
+        }
     }
 }
 
 struct SettingsView: View {
-    private let state = SettingsState()
+    private let state: SettingsState = {
+        let state = SettingsState()
+        state.refresh()
+        return state
+    }()
 
     var body: some View {
         Form {
@@ -43,6 +85,37 @@ struct SettingsView: View {
                 }))
             } footer: {
                 Text(tr("macSettingsShowInDockFooter")).foregroundStyle(.secondary)
+            }
+
+            Section {
+                LabeledContent(tr("macSettingsHelperStatus")) {
+                    if state.isChangingHelper {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        HStack {
+                            switch state.helperStatus {
+                            case .running: Text(tr("macSettingsHelperRunning"))
+                            case .notRunning: Text(tr("macSettingsHelperNotRunning"))
+                            case .notInstalled: Text(tr("macSettingsHelperNotInstalled"))
+                            }
+                            Button(tr(state.helperStatus == .notInstalled ? "macSettingsHelperInstall" : "macSettingsHelperReinstall")) {
+                                state.changeHelper(expectingConnection: true) { try await $0.reinstallHelper() }
+                            }
+                            if state.helperStatus != .notInstalled {
+                                Button(tr("macSettingsHelperUninstall")) {
+                                    state.changeHelper(expectingConnection: false) { try await $0.uninstallHelper() }
+                                }
+                            }
+                        }
+                    }
+                }
+                if let error = state.helperError {
+                    Text(error).font(.caption).foregroundStyle(.orange)
+                }
+            } header: {
+                Text(tr("macSettingsHelper"))
+            } footer: {
+                Text(tr("macSettingsHelperFooter")).foregroundStyle(.secondary)
             }
 
             Section(tr("macSettingsUpdates")) {

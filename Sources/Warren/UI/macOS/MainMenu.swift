@@ -103,6 +103,8 @@ enum MainMenu {
         menu.addItem(NSMenuItem.separator())
 
         menu.addItem(withTitle: tr("macMenuEditTunnel"), action: #selector(TunnelDetailTableViewController.handleEditTunnelAction), keyEquivalent:"e")
+        menu.addItem(withTitle: tr("macMenuDuplicateTunnel"), action: #selector(TunnelsListTableViewController.handleDuplicateTunnelAction), keyEquivalent:"d")
+        menu.addItem(withTitle: tr("macMenuExportTunnel"), action: #selector(TunnelsListTableViewController.handleExportTunnelAction), keyEquivalent:"")
         menu.addItem(withTitle: tr("macMenuDeleteSelected"), action: #selector(TunnelsListTableViewController.handleRemoveTunnelAction), keyEquivalent: "")
 
         return menu

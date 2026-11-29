@@ -31,11 +31,20 @@ enum HelperInstaller {
         guard let script = Bundle.main.url(forResource: "helper-tool", withExtension: "sh") else {
             throw HelperInstallerError.missingResource("helper-tool.sh")
         }
-        let arguments = ["/bin/sh", script.path(percentEncoded: false), "install", tool.path(percentEncoded: false),
-                         String(getuid()), try designatedRequirement()]
-        let command = arguments.map(\.shellQuoted).joined(separator: " ")
-        let prompt = "Warren needs to install a helper to run tunnels."
+        try await runScript(script, ["install", tool.path(percentEncoded: false), String(getuid()), try designatedRequirement()],
+                            prompt: "Warren needs to install a helper to run tunnels.")
+    }
 
+    static func uninstall() async throws {
+        guard let script = Bundle.main.url(forResource: "helper-tool", withExtension: "sh") else {
+            throw HelperInstallerError.missingResource("helper-tool.sh")
+        }
+        try await runScript(script, ["uninstall"], prompt: "Warren needs to remove its helper.")
+    }
+
+    /// Runs the bundled script as root, after the user approves it with an administrator password.
+    private static func runScript(_ script: URL, _ arguments: [String], prompt: String) async throws {
+        let command = (["/bin/sh", script.path(percentEncoded: false)] + arguments).map(\.shellQuoted).joined(separator: " ")
         let process = Process()
         process.executableURL = URL(filePath: "/usr/bin/osascript")
         process.arguments = ["-e", "do shell script \(command.appleScriptQuoted) with prompt \(prompt.appleScriptQuoted) with administrator privileges"]

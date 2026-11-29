@@ -114,7 +114,9 @@ extension ManageTunnelsRootViewController {
              #selector(TunnelsListTableViewController.handleAddEmptyTunnelAction),
              #selector(TunnelsListTableViewController.handleImportTunnelAction),
              #selector(TunnelsListTableViewController.handleExportTunnelsAction),
-             #selector(TunnelsListTableViewController.handleRemoveTunnelAction):
+             #selector(TunnelsListTableViewController.handleRemoveTunnelAction),
+             #selector(TunnelsListTableViewController.handleDuplicateTunnelAction),
+             #selector(TunnelsListTableViewController.handleExportTunnelAction):
             return tunnelsListVC
         case #selector(TunnelDetailTableViewController.handleToggleActiveStatusAction),
              #selector(TunnelDetailTableViewController.handleEditTunnelAction):

@@ -336,6 +336,39 @@ class TunnelsManager {
         }
     }
 
+    var isHelperConnected: Bool {
+        helper != nil
+    }
+
+    var isHelperInstalled: Bool {
+        FileManager.default.fileExists(atPath: "/Library/LaunchDaemons/\(HelperInstaller.label).plist")
+    }
+
+    /// Installs the bundled helper again. The tunnels that were on come back once the app has connected to it.
+    func reinstallHelper() async throws {
+        try await HelperInstaller.install()
+        // A helper that was connected drops the connection, and helperDisconnected() connects to the new one.
+        guard helper == nil else { return }
+        for _ in 0..<25 {
+            if (try? await connectedHelper(canInstall: false)) != nil {
+                return
+            }
+            try await Task.sleep(for: .milliseconds(200))
+        }
+        throw HelperError.disconnected
+    }
+
+    /// Turns the tunnels off first, as a helper that's removed would leave their DNS settings behind.
+    /// They come back when the helper is installed again, as turning a tunnel on does.
+    func uninstallHelper() async throws {
+        if let helper {
+            for tunnel in tunnels where tunnel.status != .inactive {
+                _ = try? await helper.request("down", name: tunnel.name)
+            }
+        }
+        try await HelperInstaller.uninstall()
+    }
+
     /// The helper's log entries after `cursor`, and the new cursor.
     func helperLog(since cursor: HelperClient.LogCursor) async -> (entries: [LogViewHelper.LogEntry], cursor: HelperClient.LogCursor) {
         guard let response = try? await helper?.request("log", logCursor: cursor) else { return ([], cursor) }
