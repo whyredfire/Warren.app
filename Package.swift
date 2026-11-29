@@ -10,7 +10,7 @@ let appLocalizations = [
 ]
 
 let package = Package(
-    name: "WireGuard",
+    name: "Warren",
     platforms: [
         .macOS(.v26)
     ],
@@ -39,17 +39,16 @@ let package = Package(
             linkerSettings: [.linkedLibrary("z")]
         ),
         .executableTarget(
-            name: "WireGuard",
+            name: "Warren",
             dependencies: ["WireGuardKit", "RingLogger", "Highlighter", "Minizip"],
-            path: "Sources/WireGuardApp",
             exclude: appLocalizations.map { "\($0).lproj" } + [
                 "UI/macOS/Resources",
                 "UI/macOS/Info.plist"
             ]
         ),
         .testTarget(
-            name: "WireGuardTests",
-            dependencies: ["WireGuard"]
+            name: "WarrenTests",
+            dependencies: ["Warren"]
         )
     ]
 )

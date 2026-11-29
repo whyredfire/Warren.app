@@ -23,7 +23,7 @@ import (
 
 const (
 	version    = "9"
-	socketPath = "/var/run/dev.whyredfire.wireguard.helper.sock"
+	socketPath = "/var/run/dev.whyredfire.warren.helper.sock"
 )
 
 func main() {

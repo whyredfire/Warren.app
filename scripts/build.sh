@@ -1,19 +1,19 @@
 #!/bin/sh
-# Builds an Apple silicon, ad-hoc signed WireGuard.app into ./build.
+# Builds an Apple silicon, ad-hoc signed Warren.app into ./build.
 # Set SIGN_IDENTITY to sign with a certificate instead.
 set -eu
 cd "$(dirname "$0")/.."
 
-APP_ID="${APP_ID:-dev.whyredfire.wireguard}"
+APP_ID="${APP_ID:-dev.whyredfire.warren}"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 HELPER_LABEL="$APP_ID.helper"
-APP="build/WireGuard.app"
+APP="build/Warren.app"
 HELPER="$APP/Contents/Library/LaunchServices/$HELPER_LABEL"
-VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Sources/WireGuardApp/UI/macOS/Info.plist)"
+VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Sources/Warren/UI/macOS/Info.plist)"
 BUILD="$(git rev-list --count HEAD)"
 GO_VERSION="$(cd Sources/WireGuardHelper && go list -m -f '{{.Version}}' golang.zx2c4.com/wireguard | sed 's/.*-//' | cut -c1-8)"
 
-swift build -c release --arch arm64 --product WireGuard
+swift build -c release --arch arm64 --product Warren
 BIN="$(swift build -c release --arch arm64 --show-bin-path)"
 
 rm -rf build
@@ -33,9 +33,9 @@ fi
     go build -trimpath -ldflags=-w -o "$OLDPWD/$HELPER" .)
 
 sed -e "s/\$(APP_ID_MACOS)/$APP_ID/g" -e "s/\$(VERSION_ID)/$BUILD/g" -e "s/\$(WIREGUARD_GO_VERSION)/$GO_VERSION/g" \
-    Sources/WireGuardApp/UI/macOS/Info.plist > "$APP/Contents/Info.plist"
-cp "$BIN/WireGuard" "$APP/Contents/MacOS/"
-cp -R Sources/WireGuardApp/UI/macOS/Resources/ Sources/WireGuardApp/*.lproj "$APP/Contents/Resources/"
+    Sources/Warren/UI/macOS/Info.plist > "$APP/Contents/Info.plist"
+cp "$BIN/Warren" "$APP/Contents/MacOS/"
+cp -R Sources/Warren/UI/macOS/Resources/ Sources/Warren/*.lproj "$APP/Contents/Resources/"
 for license in "WireGuard:COPYING" "Tailscale:Sources/WireGuardHelper/internal/tailscale/LICENSE" \
     "wireguard-go:Sources/WireGuardHelper/internal/bind/LICENSE"; do
     printf '%s\n\n%s\n\n\n' "${license%%:*}" "$(cat "${license#*:}")"

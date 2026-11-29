@@ -1,6 +1,6 @@
-# [WireGuard](https://www.wireguard.com/) for macOS
+# Warren
 
-The WireGuard app for macOS.
+A [WireGuard](https://www.wireguard.com/) client for macOS, based on the official WireGuard app.
 
 Tunnels run in a helper that the app installs as a LaunchDaemon on first launch, after asking for an
 administrator password. It creates the tunnel interfaces, runs wireguard-go on them and sets up their
@@ -23,7 +23,7 @@ $ brew install go
 $ scripts/build.sh
 ```
 
-This produces an ad-hoc signed `build/WireGuard.app`. Set `SIGN_IDENTITY` to sign it with a
+This produces an ad-hoc signed `build/Warren.app`. Set `SIGN_IDENTITY` to sign it with a
 certificate instead.
 
 ## MIT License
