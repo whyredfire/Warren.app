@@ -24,27 +24,45 @@ class TunnelDetailTableViewController: NSViewController {
         return stackView
     }()
 
-    let editButton: NSButton = {
-        let button = NSButton()
-        button.title = tr("macButtonEdit")
-        button.setButtonType(.momentaryPushIn)
-        button.bezelStyle = .rounded
+    lazy var editButton: NSButton = {
+        let button = NSButton(title: tr("macButtonEdit"), target: self, action: #selector(handleEditTunnelAction))
+        button.bezelStyle = .glass
+        button.controlSize = .large
         button.toolTip = tr("macToolTipEditTunnel")
         return button
     }()
 
-    let toggleStatusButton: NSButton = {
-        let button = NSButton()
-        button.setButtonType(.momentaryPushIn)
-        button.bezelStyle = .rounded
-        button.toolTip = tr("macToolTipToggleStatus")
+    private lazy var statusSwitch: NSSwitch = {
+        let statusSwitch = NSSwitch()
+        statusSwitch.toolTip = tr("macToolTipToggleStatus")
+        statusSwitch.target = self
+        statusSwitch.action = #selector(statusClicked)
+        return statusSwitch
+    }()
+
+    lazy var settingsButton: NSButton = {
+        let image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: tr("macButtonSettings"))!
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 13, weight: .regular))!
+        let button = NSButton(image: image, target: NSApp.delegate, action: #selector(AppDelegate.showSettings))
+        button.bezelStyle = .glass
+        button.controlSize = .large
+        button.toolTip = tr("macButtonSettings")
         return button
     }()
 
-    let settingsButton: NSButton = {
-        let button = NSButton(title: tr("macButtonSettings"), target: NSApp.delegate, action: #selector(AppDelegate.showSettings))
-        button.bezelStyle = .push
-        return button
+    private let titleLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "")
+        label.font = .systemFont(ofSize: 15, weight: .semibold)
+        label.lineBreakMode = .byTruncatingTail
+        return label
+    }()
+
+    private let subtitleLabel: NSTextField = {
+        let label = NSTextField(labelWithString: "")
+        label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        label.textColor = .secondaryLabelColor
+        label.lineBreakMode = .byTruncatingTail
+        return label
     }()
 
     let box: NSBox = {
@@ -103,15 +121,10 @@ class TunnelDetailTableViewController: NSViewController {
     }
 
     override func loadView() {
-        editButton.target = self
-        editButton.action = #selector(handleEditTunnelAction)
-        toggleStatusButton.target = self
-        toggleStatusButton.action = #selector(handleToggleActiveStatusAction)
         let tunnel = tunnel
-        toggleStatusButton.title = Self.localizedToggleStatusActionText(for: tunnel)
-        toggleStatusObservationToken = ObservationToken({ tunnel.status }) { [weak toggleStatusButton] status in
-            toggleStatusButton?.title = Self.localizedToggleStatusActionText(for: tunnel)
-            toggleStatusButton?.isEnabled = status == .active || status == .inactive
+        updateHeader()
+        toggleStatusObservationToken = ObservationToken({ tunnel.status }) { [weak self] _ in
+            self?.updateHeader()
         }
 
         let documentView = FlippedView()
@@ -137,35 +150,33 @@ class TunnelDetailTableViewController: NSViewController {
             documentView.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor)
         ])
 
+        // The tunnel's name and state, with its actions, above its details.
+        let titles = NSStackView(views: [titleLabel, subtitleLabel])
+        titles.orientation = .vertical
+        titles.alignment = .leading
+        titles.spacing = 1
+        let header = NSStackView()
+        header.setViews([titles], in: .leading)
+        header.setViews([statusSwitch, editButton, settingsButton], in: .trailing)
+        // A pill as tall as Edit, not a taller circle.
+        settingsButton.heightAnchor.constraint(equalTo: editButton.heightAnchor).isActive = true
+        header.spacing = 10
+
         let containerView = NSView()
-        let bottomControlsContainer = NSLayoutGuide()
-        containerView.addLayoutGuide(bottomControlsContainer)
-        containerView.addSubview(box)
-        containerView.addSubview(scrollView)
-        containerView.addSubview(editButton)
-        containerView.addSubview(settingsButton)
-        containerView.addSubview(toggleStatusButton)
-        toggleStatusButton.translatesAutoresizingMaskIntoConstraints = false
-        box.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        editButton.translatesAutoresizingMaskIntoConstraints = false
-        settingsButton.translatesAutoresizingMaskIntoConstraints = false
+        for subview in [header, box, scrollView] {
+            containerView.addSubview(subview)
+            subview.translatesAutoresizingMaskIntoConstraints = false
+        }
 
         NSLayoutConstraint.activate([
-            containerView.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            header.topAnchor.constraint(equalTo: containerView.topAnchor),
+            header.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: DetailsCard.textInset),
+            header.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+            header.heightAnchor.constraint(equalToConstant: 40),
+            scrollView.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 8),
+            containerView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
             containerView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
-            containerView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
-            containerView.leadingAnchor.constraint(equalTo: bottomControlsContainer.leadingAnchor),
-            containerView.trailingAnchor.constraint(equalTo: bottomControlsContainer.trailingAnchor),
-            bottomControlsContainer.heightAnchor.constraint(equalToConstant: 32),
-            scrollView.bottomAnchor.constraint(equalTo: bottomControlsContainer.topAnchor),
-            bottomControlsContainer.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
-            editButton.trailingAnchor.constraint(equalTo: bottomControlsContainer.trailingAnchor),
-            bottomControlsContainer.bottomAnchor.constraint(equalTo: editButton.bottomAnchor, constant: 0),
-            settingsButton.trailingAnchor.constraint(equalTo: editButton.leadingAnchor, constant: -8),
-            settingsButton.centerYAnchor.constraint(equalTo: editButton.centerYAnchor),
-            toggleStatusButton.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor, constant: -8),
-            toggleStatusButton.centerYAnchor.constraint(equalTo: editButton.centerYAnchor)
+            containerView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor)
         ])
 
         NSLayoutConstraint.activate([
@@ -186,6 +197,7 @@ class TunnelDetailTableViewController: NSViewController {
 
     /// Builds all the groups. Only a change in the peers or a saved edit needs this, since it ends the editing of allowed IPs.
     private func rebuild() {
+        updateHeader()
         updateWarnings()
         var views: [NSView] = [warningsView, sectionTitle(tr("tunnelSectionTitleInterface")), interfaceCard]
         fillInterfaceCard()
@@ -572,6 +584,24 @@ class TunnelDetailTableViewController: NSViewController {
         }
     }
 
+    /// Its name, then its status and, while it's on, its latest handshake.
+    private func updateHeader() {
+        titleLabel.stringValue = tunnel.name
+        var subtitle = Self.localizedStatusDescription(for: tunnel)
+        if tunnel.status == .active, let handshake = tunnelViewModel.peersData.first?[.lastHandshakeTime], !handshake.isEmpty {
+            subtitle += " · " + tr(format: "macDetailsLatestHandshake (%@)", handshake)
+        }
+        subtitleLabel.stringValue = subtitle
+        statusSwitch.state = tunnel.status == .inactive || tunnel.status == .deactivating ? .off : .on
+        // Turning a tunnel on or off while it's still changing only brings an error.
+        statusSwitch.isEnabled = tunnel.status == .active || tunnel.status == .inactive
+    }
+
+    @objc private func statusClicked() {
+        handleToggleActiveStatusAction()
+        updateHeader()
+    }
+
     @objc func handleToggleActiveStatusAction() {
         if tunnel.status == .inactive {
             tunnelsManager.startActivation(of: tunnel)
@@ -599,6 +629,7 @@ class TunnelDetailTableViewController: NSViewController {
     func applyTunnelConfiguration(tunnelConfiguration: TunnelConfiguration) {
         let changes = tunnelViewModel.applyConfiguration(other: tunnelConfiguration)
         guard isViewLoaded else { return }
+        updateHeader()
         if !changes.peersRemovedIndices.isEmpty || !changes.peersInsertedIndices.isEmpty || peerCards.count != tunnelViewModel.peersData.count {
             rebuild()
             return
@@ -668,16 +699,6 @@ class TunnelDetailTableViewController: NSViewController {
             return NSImage(named: NSImage.statusPartiallyAvailableName)
         case .inactive:
             return NSImage(named: NSImage.statusNoneName)
-        }
-    }
-
-    private static func localizedToggleStatusActionText(for tunnel: TunnelContainer) -> String {
-        switch tunnel.status {
-        case .inactive: tr("macToggleStatusButtonActivate")
-        case .activating: tr("macToggleStatusButtonActivating")
-        case .active: tr("macToggleStatusButtonDeactivate")
-        case .deactivating: tr("macToggleStatusButtonDeactivating")
-        case .restarting: tr("macToggleStatusButtonRestarting")
         }
     }
 }

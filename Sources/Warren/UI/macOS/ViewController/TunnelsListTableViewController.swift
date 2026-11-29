@@ -15,57 +15,54 @@ class TunnelsListTableViewController: NSViewController {
     let tunnelsManager: TunnelsManager
     weak var delegate: TunnelsListTableViewControllerDelegate?
     var isRemovingTunnelsFromWithinTheApp = false
-    private var draggedRows: IndexSet?
 
+    /// The tunnels in priority order, each with its place, name and status.
     let tableView: NSTableView = {
         let tableView = NSTableView()
-        tableView.addTableColumn(NSTableColumn(identifier: NSUserInterfaceItemIdentifier("TunnelsList")))
-        tableView.headerView = nil
-        tableView.rowSizeStyle = .medium
+        let tunnelColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("tunnel"))
+        tunnelColumn.title = tr("macTunnelsListTunnelColumn")
+        let statusColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("status"))
+        statusColumn.title = tr("macTunnelsListStatusColumn")
+        statusColumn.width = 84
+        tableView.addTableColumn(tunnelColumn)
+        tableView.addTableColumn(statusColumn)
+        tableView.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
+        tableView.style = .fullWidth
+        tableView.usesAlternatingRowBackgroundColors = true
         tableView.allowsMultipleSelection = true
         return tableView
     }()
 
-    let addButton = barPullDownButton(symbol: "plus", items: [
-        NSMenuItem(title: tr("macMenuAddEmptyTunnel"), action: #selector(handleAddEmptyTunnelAction), keyEquivalent: "n"),
-        NSMenuItem(title: tr("macMenuImportTunnels"), action: #selector(handleImportTunnelAction), keyEquivalent: "o")
-    ])
-
-    let removeButton: NSButton = {
-        let button = NSButton(image: barSymbol("minus"), target: nil, action: #selector(handleRemoveTunnelAction))
-        button.isBordered = false
-        return button
+    /// Adding, from a menu, and removing, below the table like the tunnel details' tables.
+    private let editControl: NSSegmentedControl = {
+        let control = NSSegmentedControl(images: [NSImage(named: NSImage.addTemplateName)!, NSImage(named: NSImage.removeTemplateName)!],
+                                         trackingMode: .momentary, target: nil, action: #selector(editControlClicked(_:)))
+        control.segmentStyle = .smallSquare
+        control.setToolTip(tr("macMenuAddEmptyTunnel"), forSegment: 0)
+        control.setToolTip(tr("macMenuDeleteSelected"), forSegment: 1)
+        return control
     }()
 
-    let moveUpButton = barButton(symbol: "chevron.up", toolTip: tr("macToolTipMoveTunnelUp"), action: #selector(handleMoveUpAction))
-    let moveDownButton = barButton(symbol: "chevron.down", toolTip: tr("macToolTipMoveTunnelDown"), action: #selector(handleMoveDownAction))
+    /// Moving the selection up, to a higher priority, or down.
+    private let moveControl: NSSegmentedControl = {
+        let symbol = { (name: String) in NSImage(systemSymbolName: name, accessibilityDescription: nil)! }
+        let control = NSSegmentedControl(images: [symbol("chevron.up"), symbol("chevron.down")],
+                                         trackingMode: .momentary, target: nil, action: #selector(moveControlClicked(_:)))
+        control.segmentStyle = .smallSquare
+        control.setToolTip(tr("macToolTipMoveTunnelUp"), forSegment: 0)
+        control.setToolTip(tr("macToolTipMoveTunnelDown"), forSegment: 1)
+        return control
+    }()
 
-    private static func barButton(symbol: String, toolTip: String, action: Selector) -> NSButton {
-        let button = NSButton(image: barSymbol(symbol), target: nil, action: action)
-        button.isBordered = false
-        button.toolTip = toolTip
-        return button
-    }
-
-    private static func barSymbol(_ name: String) -> NSImage {
-        NSImage(systemSymbolName: name, accessibilityDescription: nil)!
-            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 13, weight: .regular))!
-    }
-
-    private static func barPullDownButton(symbol: String, items: [NSMenuItem]) -> NSPopUpButton {
-        // A pull-down button shows its first item, so that one only carries the symbol.
-        let titleItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-        titleItem.image = barSymbol(symbol)
+    private lazy var addMenu: NSMenu = {
         let menu = NSMenu()
-        menu.items = [titleItem] + items
-        menu.autoenablesItems = false
-
-        let button = NSPopUpButton(frame: .zero, pullsDown: true)
-        button.menu = menu
-        button.isBordered = false
-        (button.cell as? NSPopUpButtonCell)?.arrowPosition = .noArrow
-        return button
-    }
+        menu.items = [
+            NSMenuItem(title: tr("macMenuAddEmptyTunnel"), action: #selector(handleAddEmptyTunnelAction), keyEquivalent: ""),
+            NSMenuItem(title: tr("macMenuImportTunnels"), action: #selector(handleImportTunnelAction), keyEquivalent: "")
+        ]
+        menu.items.forEach { $0.target = self }
+        return menu
+    }()
 
     init(tunnelsManager: TunnelsManager) {
         self.tunnelsManager = tunnelsManager
@@ -88,10 +85,6 @@ class TunnelsListTableViewController: NSViewController {
         ]
         contextMenu.items.forEach { $0.target = self }
         tableView.menu = contextMenu
-        tableView.toolTip = tr("macTunnelsListToolTip")
-        tableView.registerForDraggedTypes([.tunnelRow])
-        tableView.setDraggingSourceOperationMask(.move, forLocal: true)
-        tableView.draggingDestinationFeedbackStyle = .gap
 
         let isSelected = selectTunnelInOperation() || selectTunnel(at: 0)
         if !isSelected {
@@ -99,64 +92,37 @@ class TunnelsListTableViewController: NSViewController {
         }
         tableView.allowsEmptySelection = false
 
-        tableView.backgroundColor = .clear
-
         let scrollView = NSScrollView()
-        let clipView = NSClipView()
-        clipView.documentView = tableView
-        scrollView.contentView = clipView // Set contentView before setting drawsBackground
-        scrollView.drawsBackground = false
+        scrollView.documentView = tableView
         scrollView.hasVerticalScroller = true
         scrollView.autohidesScrollers = true
+        // Rounded like the tables in the tunnel details.
+        scrollView.wantsLayer = true
+        scrollView.layer?.cornerRadius = DetailsCard.cornerRadius
+        scrollView.layer?.masksToBounds = true
 
-        // Matches the box behind the tunnel details.
-        let box = NSBox()
-        box.titlePosition = .noTitle
-        box.fillColor = .unemphasizedSelectedContentBackgroundColor
-
-        let separator = NSBox()
-        separator.boxType = .separator
-
-        let buttonBar = NSStackView(views: [addButton, removeButton, moveUpButton, moveDownButton])
-        buttonBar.spacing = 2
-        buttonBar.setCustomSpacing(10, after: removeButton)
-        for button in [addButton, removeButton, moveUpButton, moveDownButton] {
-            button.widthAnchor.constraint(equalToConstant: 26).isActive = true
-            button.heightAnchor.constraint(equalToConstant: 22).isActive = true
-        }
+        editControl.target = self
+        moveControl.target = self
+        let controls = NSStackView()
+        controls.setViews([editControl], in: .leading)
+        controls.setViews([moveControl], in: .trailing)
 
         let containerView = NSView()
-        for subview in [box, scrollView, separator, buttonBar] {
+        for subview in [scrollView, controls] {
             containerView.addSubview(subview)
             subview.translatesAutoresizingMaskIntoConstraints = false
         }
-
         NSLayoutConstraint.activate([
-            box.topAnchor.constraint(equalTo: containerView.topAnchor),
-            box.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
-            box.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            box.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
-
-            scrollView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 6),
+            scrollView.topAnchor.constraint(equalTo: containerView.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: separator.topAnchor),
-
-            separator.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 8),
-            separator.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -8),
-            separator.bottomAnchor.constraint(equalTo: buttonBar.topAnchor, constant: -4),
-
-            buttonBar.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: 6),
-            buttonBar.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -5),
-
-            containerView.widthAnchor.constraint(equalToConstant: 180),
+            controls.topAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: 6),
+            controls.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+            controls.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+            controls.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
+            containerView.widthAnchor.constraint(equalToConstant: 220),
             containerView.heightAnchor.constraint(greaterThanOrEqualToConstant: 120)
         ])
-
-        addButton.menu?.items.forEach { $0.target = self }
-        removeButton.target = self
-        moveUpButton.target = self
-        moveDownButton.target = self
         updateMoveButtons()
 
         view = containerView
@@ -238,8 +204,25 @@ class TunnelsListTableViewController: NSViewController {
 
     private func updateMoveButtons() {
         let selected = tableView.selectedRowIndexes
-        moveUpButton.isEnabled = tunnelsManager.canMoveTunnels(at: selected, by: -1)
-        moveDownButton.isEnabled = tunnelsManager.canMoveTunnels(at: selected, by: 1)
+        editControl.setEnabled(!selected.isEmpty, forSegment: 1)
+        moveControl.setEnabled(tunnelsManager.canMoveTunnels(at: selected, by: -1), forSegment: 0)
+        moveControl.setEnabled(tunnelsManager.canMoveTunnels(at: selected, by: 1), forSegment: 1)
+        // The places change as tunnels move, come and go.
+        tableView.enumerateAvailableRowViews { rowView, row in
+            (rowView.view(atColumn: 0) as? TunnelListRow)?.place = row + 1
+        }
+    }
+
+    @objc private func editControlClicked(_ sender: NSSegmentedControl) {
+        if sender.selectedSegment == 0 {
+            addMenu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
+        } else {
+            handleRemoveTunnelAction()
+        }
+    }
+
+    @objc private func moveControlClicked(_ sender: NSSegmentedControl) {
+        moveSelectedTunnels(by: sender.selectedSegment == 0 ? -1 : 1)
     }
 
     @objc func handleViewLogAction() {
@@ -393,47 +376,20 @@ extension TunnelsListTableViewController: NSTableViewDataSource {
         return tunnelsManager.numberOfTunnels()
     }
 
-    func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
-        let item = NSPasteboardItem()
-        item.setString(String(row), forType: .tunnelRow)
-        return item
-    }
-
-    func tableView(_ tableView: NSTableView, draggingSession session: NSDraggingSession, willBeginAt screenPoint: NSPoint, forRowIndexes rowIndexes: IndexSet) {
-        draggedRows = rowIndexes
-    }
-
-    func tableView(_ tableView: NSTableView, draggingSession session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
-        draggedRows = nil
-    }
-
-    func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int,
-                   proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
-        guard draggedRows != nil, info.draggingSource as? NSTableView === tableView else { return [] }
-        if dropOperation == .on {
-            tableView.setDropRow(row, dropOperation: .above)
-        }
-        return .move
-    }
-
-    func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int, dropOperation: NSTableView.DropOperation) -> Bool {
-        guard let rows = draggedRows else { return false }
-        if let error = tunnelsManager.moveTunnels(at: rows, to: row) {
-            ErrorPresenter.showErrorAlert(error: error, from: self)
-            return false
-        }
-        return true
-    }
 }
 
-private extension NSPasteboard.PasteboardType {
-    static let tunnelRow = NSPasteboard.PasteboardType(Bundle.main.bundleIdentifier! + ".tunnel-row")
-}
 
 extension TunnelsListTableViewController: NSTableViewDelegate {
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+        let tunnel = tunnelsManager.tunnel(at: row)
+        if tableColumn?.identifier.rawValue == "status" {
+            let cell: TunnelStatusCell = tableView.dequeueReusableCell()
+            cell.tunnel = tunnel
+            return cell
+        }
         let cell: TunnelListRow = tableView.dequeueReusableCell()
-        cell.tunnel = tunnelsManager.tunnel(at: row)
+        cell.tunnel = tunnel
+        cell.place = row + 1
         return cell
     }
 

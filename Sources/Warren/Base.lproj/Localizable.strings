@@ -319,7 +319,7 @@
 "macMenuLaunchAtLogin" = "Launch at Login";
 "macToolTipMoveTunnelUp" = "Move up, to a higher priority";
 "macToolTipMoveTunnelDown" = "Move down, to a lower priority";
-"macTunnelsListToolTip" = "Drag to reorder. A tunnel gets the IPs it routes, except those a tunnel above it routes.";
+"macTunnelsListToolTip" = "A tunnel gets the IPs it routes, except those a tunnel higher in the list routes.";
 "macMenuAbout" = "About Warren";
 "macMenuCheckForUpdates" = "Check for Updates…";
 "macMenuSettings" = "Settings…";
@@ -361,6 +361,10 @@
 "macMenuEditTunnel" = "Edit…";
 "macMenuDeleteSelected" = "Delete Selected";
 "macMenuDuplicateTunnel" = "Duplicate";
+"macDetailsLatestHandshake (%@)" = "last handshake %@";
+"macTunnelsListTunnelColumn" = "Tunnel";
+"macTunnelsListStatusColumn" = "Status";
+"macTunnelsListStatusOff" = "Off";
 "macOnDemandSectionTitle" = "Turn on automatically";
 "macOnDemandEthernet" = "Ethernet";
 "macOnDemandWiFi" = "Wi-Fi";
