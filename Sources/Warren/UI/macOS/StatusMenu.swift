@@ -103,18 +103,9 @@ class StatusMenu: NSMenu {
         let manageItem = NSMenuItem(title: tr("macMenuManageTunnels"), action: #selector(manageTunnelsClicked), keyEquivalent: "")
         manageItem.target = self
         addItem(manageItem)
-        let importItem = NSMenuItem(title: tr("macMenuImportTunnels"), action: #selector(importTunnelsClicked), keyEquivalent: "")
-        importItem.target = self
-        addItem(importItem)
     }
 
     func addApplicationItems() {
-        let aboutItem = NSMenuItem(title: tr("macMenuAbout"), action: #selector(AppDelegate.aboutClicked), keyEquivalent: "")
-        aboutItem.target = NSApp.delegate
-        addItem(aboutItem)
-        let updatesItem = NSMenuItem(title: tr("macMenuCheckForUpdates"), action: #selector(AppUpdater.checkForUpdates), keyEquivalent: "")
-        updatesItem.target = AppUpdater.shared
-        addItem(updatesItem)
         let settingsItem = NSMenuItem(title: tr("macMenuSettings"), action: #selector(AppDelegate.showSettings), keyEquivalent: ",")
         settingsItem.target = NSApp.delegate
         addItem(settingsItem)
@@ -143,14 +134,6 @@ class StatusMenu: NSMenu {
         windowDelegate?.showManageTunnelsWindow(completion: nil)
     }
 
-    @objc func importTunnelsClicked() {
-        windowDelegate?.showManageTunnelsWindow { [weak self] manageTunnelsWindow in
-            guard let self = self else { return }
-            guard let manageTunnelsWindow = manageTunnelsWindow else { return }
-            ImportPanelPresenter.presentImportPanel(tunnelsManager: self.tunnelsManager,
-                                                    sourceVC: manageTunnelsWindow.contentViewController)
-        }
-    }
 }
 
 extension StatusMenu {
