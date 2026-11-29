@@ -1,7 +1,7 @@
 cask "warren" do
   # The release workflow sets the version and checksum.
-  version "1.0.16"
-  sha256 :no_check
+  version "2.0.0"
+  sha256 "f3853b8f13f6425efcb0d92b6ebc05418ad22d43323231379ebc6b293f2e25a3"
 
   url "https://github.com/whyredfire/Warren.app/releases/download/v#{version}/Warren.zip"
   name "Warren"
