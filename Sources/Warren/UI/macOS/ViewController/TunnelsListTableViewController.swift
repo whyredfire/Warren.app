@@ -240,24 +240,6 @@ class TunnelsListTableViewController: NSViewController {
         self.presentAsSheet(logVC)
     }
 
-    /// The app-wide actions, shown next to the tunnel details' Edit button.
-    func makeSettingsMenu() -> NSMenu {
-        let menu = NSMenu()
-        menu.items = [
-            NSMenuItem(title: tr("macMenuViewLog"), action: #selector(handleViewLogAction), keyEquivalent: ""),
-            NSMenuItem(title: tr("macMenuExportTunnels"), action: #selector(handleExportTunnelsAction), keyEquivalent: ""),
-            .separator(),
-            NSMenuItem(title: tr("macMenuLaunchAtLogin"), action: #selector(handleLaunchAtLoginAction), keyEquivalent: "")
-        ]
-        menu.items.forEach { $0.target = self }
-        menu.delegate = self
-        return menu
-    }
-
-    @objc func handleLaunchAtLoginAction() {
-        LaunchAtLogin.setEnabled(!LaunchAtLogin.isEnabled)
-    }
-
     @objc func handleExportTunnelsAction() {
         PrivateDataConfirmation.confirmAccess(to: tr("macExportPrivateData")) { [weak self] in
             guard let self, let window = self.view.window else { return }
@@ -424,11 +406,5 @@ extension TunnelsListTableViewController: NSMenuItemValidation {
             return !tableView.selectedRowIndexes.isEmpty
         }
         return true
-    }
-}
-
-extension TunnelsListTableViewController: NSMenuDelegate {
-    func menuNeedsUpdate(_ menu: NSMenu) {
-        menu.items.first { $0.action == #selector(handleLaunchAtLoginAction) }?.state = LaunchAtLogin.isEnabled ? .on : .off
     }
 }

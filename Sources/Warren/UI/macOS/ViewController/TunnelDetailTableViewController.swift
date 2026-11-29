@@ -41,8 +41,8 @@ class TunnelDetailTableViewController: NSViewController {
         return button
     }()
 
-    let settingsButton: NSPopUpButton = {
-        let button = NSPopUpButton(frame: .zero, pullsDown: true)
+    let settingsButton: NSButton = {
+        let button = NSButton(title: tr("macButtonSettings"), target: NSApp.delegate, action: #selector(AppDelegate.showSettings))
         button.bezelStyle = .push
         return button
     }()
@@ -72,14 +72,11 @@ class TunnelDetailTableViewController: NSViewController {
     private var tunnelEditVC: TunnelEditViewController?
     private var reloadRuntimeConfigurationTask: Task<Void, Never>?
 
-    init(tunnelsManager: TunnelsManager, tunnel: TunnelContainer, settingsMenu: NSMenu) {
+    init(tunnelsManager: TunnelsManager, tunnel: TunnelContainer) {
         self.tunnelsManager = tunnelsManager
         self.tunnel = tunnel
         tunnelViewModel = TunnelViewModel(tunnelConfiguration: tunnel.tunnelConfiguration)
         super.init(nibName: nil, bundle: nil)
-        // A pull-down button shows its first item as its title.
-        settingsMenu.insertItem(NSMenuItem(title: tr("macButtonSettings"), action: nil, keyEquivalent: ""), at: 0)
-        settingsButton.menu = settingsMenu
         statusObservationToken = ObservationToken({ tunnel.status }) { [weak self] status in
             if status == .active {
                 self?.startUpdatingRuntimeConfiguration()

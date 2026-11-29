@@ -2,6 +2,7 @@
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
 
 import Cocoa
+import SwiftUI
 
 @main
 @MainActor
@@ -13,6 +14,31 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     var manageTunnelsRootVC: ManageTunnelsRootViewController?
     var manageTunnelsWindowObject: NSWindow?
+    private var settingsWindow: NSWindow?
+    private var aboutWindow: NSWindow?
+
+    private static let showsDockIconKey = "ShowsDockIcon"
+    private static let showsMenuBarIconKey = "ShowsMenuBarIcon"
+
+    static var showsMenuBarIcon: Bool {
+        UserDefaults.standard.object(forKey: showsMenuBarIconKey) as? Bool ?? true
+    }
+
+    /// Without it, opening the app again, as from Spotlight, shows the tunnels manager.
+    func setShowsMenuBarIcon(_ shown: Bool) {
+        UserDefaults.standard.set(shown, forKey: Self.showsMenuBarIconKey)
+        statusItemController?.statusItem.isVisible = shown
+    }
+
+    /// Whether the Dock shows Warren while its windows are open. It never does while they're closed.
+    static var showsDockIcon: Bool {
+        UserDefaults.standard.object(forKey: showsDockIconKey) as? Bool ?? true
+    }
+
+    func setShowsDockIcon(_ shown: Bool) {
+        UserDefaults.standard.set(shown, forKey: Self.showsDockIconKey)
+        setDockIconAndMainMenuVisibility(isVisible: NSApp.windows.contains { $0.isVisible && $0.canBecomeMain })
+    }
     var onAppDeactivation: (() -> Void)?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -48,6 +74,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
                 let statusItemController = StatusItemController()
                 statusItemController.statusItem.menu = statusMenu
+                statusItemController.statusItem.isVisible = Self.showsMenuBarIcon
 
                 let tunnelsTracker = TunnelsTracker(tunnelsManager: tunnelsManager)
                 tunnelsTracker.statusMenu = statusMenu
@@ -89,6 +116,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func confirmAndQuit() {
+        // Only Settings is open, so there's no tunnels manager to close instead.
+        guard let manageWindow = manageTunnelsWindowObject, manageWindow.isVisible else {
+            NSApp.terminate(nil)
+            return
+        }
         let alert = NSAlert()
         alert.messageText = tr("macConfirmAndQuitAlertMessage")
         alert.informativeText = tr("macConfirmAndQuitAlertInfo")
@@ -96,17 +128,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         alert.addButton(withTitle: tr("macConfirmAndQuitAlertQuitWireGuard"))
 
         NSApp.activate()
-        if let manageWindow = manageTunnelsWindowObject {
-            manageWindow.orderFront(self)
-            alert.beginSheetModal(for: manageWindow) { response in
-                switch response {
-                case .alertFirstButtonReturn:
-                    manageWindow.close()
-                case .alertSecondButtonReturn:
-                    NSApp.terminate(nil)
-                default:
-                    break
-                }
+        manageWindow.orderFront(self)
+        alert.beginSheetModal(for: manageWindow) { response in
+            switch response {
+            case .alertFirstButtonReturn:
+                manageWindow.close()
+            case .alertSecondButtonReturn:
+                NSApp.terminate(nil)
+            default:
+                break
             }
         }
     }
@@ -135,9 +165,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func setDockIconAndMainMenuVisibility(isVisible: Bool, completion: (() -> Void)? = nil) {
         let currentActivationPolicy = NSApp.activationPolicy()
-        let newActivationPolicy: NSApplication.ActivationPolicy = isVisible ? .regular : .accessory
+        let newActivationPolicy: NSApplication.ActivationPolicy = isVisible && Self.showsDockIcon ? .regular : .accessory
         guard currentActivationPolicy != newActivationPolicy else {
-            if newActivationPolicy == .regular {
+            if isVisible {
                 NSApp.activate()
             }
             completion?()
@@ -156,7 +186,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.setActivationPolicy(.prohibited)
         } else {
             NSApp.setActivationPolicy(newActivationPolicy)
-            if newActivationPolicy == .regular {
+            if isVisible {
                 NSApp.activate()
             }
             completion?()
@@ -171,21 +201,36 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
 extension AppDelegate {
     @objc func aboutClicked() {
-        var appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
-        if let appBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
-            appVersion += " (\(appBuild))"
+        if aboutWindow == nil {
+            let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
+            window.contentViewController = NSHostingController(rootView: AboutView())
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.isMovableByWindowBackground = true
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            window.isReleasedWhenClosed = false
+            window.center()
+            aboutWindow = window
         }
-        let goBackendVersion = Bundle.main.infoDictionary?["WireGuardGoVersion"] as? String ?? "Unknown"
-        let appVersionString = [
-            tr(format: "macAppVersion (%@)", appVersion),
-            tr(format: "macGoBackendVersion (%@)", goBackendVersion)
-        ].joined(separator: "\n")
         NSApp.activate()
-        NSApp.orderFrontStandardAboutPanel(options: [
-            .applicationVersion: appVersionString,
-            .version: "",
-            .credits: ""
-        ])
+        aboutWindow?.makeKeyAndOrderFront(self)
+    }
+}
+
+extension AppDelegate {
+    @objc func showSettings() {
+        if settingsWindow == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
+            window.title = tr("macWindowTitleSettings")
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.center()
+            settingsWindow = window
+        }
+        setDockIconAndMainMenuVisibility(isVisible: true) { [weak settingsWindow] in
+            settingsWindow?.makeKeyAndOrderFront(self)
+        }
     }
 }
 

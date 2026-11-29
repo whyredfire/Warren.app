@@ -322,6 +322,16 @@
 "macTunnelsListToolTip" = "Drag to reorder. A tunnel gets the IPs it routes, except those a tunnel above it routes.";
 "macMenuAbout" = "About Warren";
 "macMenuCheckForUpdates" = "Check for Updates…";
+"macMenuSettings" = "Settings…";
+"macWindowTitleSettings" = "Settings";
+"macSettingsLaunchAtLogin" = "Launch at login";
+"macSettingsLaunchAtLoginFooter" = "Warren starts in the menu bar when you log in, and turns back on the tunnels that were on.";
+"macSettingsShowInMenuBar" = "Show in menu bar";
+"macSettingsShowInDock" = "Show in Dock";
+"macSettingsShowInDockFooter" = "The Dock shows Warren only while its windows are open; hiding it there hides its menus too. Without the menu bar icon, open Warren from Spotlight or Applications to see its tunnels.";
+"macSettingsUpdates" = "Updates";
+"macSettingsCheckForUpdatesAutomatically" = "Check for updates automatically";
+"macSettingsVersion (%@)" = "Version %@";
 "macMenuQuit" = "Quit Warren";
 
 "macMenuHideApp" = "Hide Warren";

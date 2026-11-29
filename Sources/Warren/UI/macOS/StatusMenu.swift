@@ -115,6 +115,9 @@ class StatusMenu: NSMenu {
         let updatesItem = NSMenuItem(title: tr("macMenuCheckForUpdates"), action: #selector(AppUpdater.checkForUpdates), keyEquivalent: "")
         updatesItem.target = AppUpdater.shared
         addItem(updatesItem)
+        let settingsItem = NSMenuItem(title: tr("macMenuSettings"), action: #selector(AppDelegate.showSettings), keyEquivalent: ",")
+        settingsItem.target = NSApp.delegate
+        addItem(settingsItem)
         let quitItem = NSMenuItem(title: tr("macMenuQuit"), action: #selector(AppDelegate.quit), keyEquivalent: "")
         quitItem.target = NSApp.delegate
         addItem(quitItem)

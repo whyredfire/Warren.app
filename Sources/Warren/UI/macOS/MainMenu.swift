@@ -27,6 +27,11 @@ enum MainMenu {
 
         menu.addItem(NSMenuItem.separator())
 
+        menu.addItem(withTitle: tr("macMenuSettings"),
+            action: #selector(AppDelegate.showSettings), keyEquivalent: ",").target = NSApp.delegate
+
+        menu.addItem(NSMenuItem.separator())
+
         menu.addItem(withTitle: tr("macMenuViewLog"),
                      action: #selector(TunnelsListTableViewController.handleViewLogAction), keyEquivalent: "")
 
