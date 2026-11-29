@@ -96,6 +96,9 @@ class TunnelEditViewController: NSViewController {
 
     var dnsServersAddedToAllowedIPs: String?
 
+    let warningsView = WarningsView()
+    private var textChangeObserver: NSObjectProtocol?
+
     init(tunnelsManager: TunnelsManager, tunnel: TunnelContainer?) {
         self.tunnelsManager = tunnelsManager
         self.tunnel = tunnel
@@ -137,6 +140,16 @@ class TunnelEditViewController: NSViewController {
         singlePeerAllowedIPsObservationToken = ObservationToken({ textView.singlePeerAllowedIPs }) { [weak self] allowedIPs in
             self?.updateExcludePrivateIPsVisibility(singlePeerAllowedIPs: allowedIPs)
         }
+        textChangeObserver = NotificationCenter.default.addObserver(forName: NSText.didChangeNotification, object: textView, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateWarnings() }
+        }
+        updateWarnings()
+    }
+
+    /// Leaves the warnings as they were while the text doesn't parse, since the editor marks the error.
+    func updateWarnings() {
+        guard let configuration = try? TunnelConfiguration(fromWgQuickConfig: textView.string, called: nameField.stringValue) else { return }
+        warningsView.show(configuration.warnings(others: tunnelsManager.otherTunnels(than: tunnel)))
     }
 
     override func loadView() {
@@ -199,7 +212,7 @@ class TunnelEditViewController: NSViewController {
         buttonRowStackView.orientation = .horizontal
         buttonRowStackView.spacing = internalSpacing
 
-        let containerView = NSStackView(views: [editorStackView, buttonRowStackView])
+        let containerView = NSStackView(views: [editorStackView, warningsView, buttonRowStackView])
         containerView.orientation = .vertical
         containerView.edgeInsets = NSEdgeInsets(top: margin, left: margin, bottom: margin, right: margin)
         containerView.setHuggingPriority(.defaultHigh, for: .horizontal)
@@ -209,6 +222,7 @@ class TunnelEditViewController: NSViewController {
             containerView.widthAnchor.constraint(greaterThanOrEqualToConstant: 180),
             containerView.heightAnchor.constraint(greaterThanOrEqualToConstant: 240)
         ])
+        warningsView.widthAnchor.constraint(equalTo: editorStackView.widthAnchor).isActive = true
         containerView.frame = NSRect(x: 0, y: 0, width: 600, height: 480)
 
         self.view = containerView
@@ -320,6 +334,7 @@ class TunnelEditViewController: NSViewController {
         if case .saved(let modifiedTunnelConfiguration) = tunnelViewModel.save() {
             textView.setConfText(Self.copyingLabels(from: tunnelConfiguration, to: modifiedTunnelConfiguration).asWgQuickConfig())
             dnsServersAddedToAllowedIPs = isOn ? tunnelViewModel.interfaceData[.dns] : nil
+            updateWarnings()
         }
     }
 

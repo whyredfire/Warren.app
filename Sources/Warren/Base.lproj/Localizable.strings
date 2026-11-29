@@ -361,6 +361,13 @@
 "macMenuEditTunnel" = "Edit…";
 "macMenuDeleteSelected" = "Delete Selected";
 "macMenuDuplicateTunnel" = "Duplicate";
+"warningPeerWithoutEndpoint (%d)" = "Peer %d has no endpoint, so this Mac can't start the connection to it.";
+"warningAllowedIPInSeveralPeers (%@)" = "%@ is in the allowed IPs of more than one peer, so only one of them gets its traffic.";
+"warningFullTunnelWithoutIPv6" = "All IPv4 traffic goes through the tunnel but IPv6 traffic doesn't. Add ::/0 to the allowed IPs to send it through too.";
+"warningFullTunnelWithoutDNS" = "All traffic goes through the tunnel, but there are no DNS servers, so DNS queries use your network's DNS server.";
+"warningDNSServerOutsideTunnel (%@)" = "The DNS server %@ is a private address that isn't in the allowed IPs, so DNS queries to it go to your local network instead of through the tunnel.";
+"warningOverlapsTunnelAbove (%@ %@ %@)" = "%1$@ overlaps %3$@ in ‘%2$@’, which is higher in the list, so ‘%2$@’ gets that traffic while both are on.";
+"warningOverlapsTunnelBelow (%@ %@ %@)" = "%1$@ overlaps %3$@ in ‘%2$@’. This tunnel is higher in the list, so it gets that traffic while both are on.";
 "macMenuExportTunnel" = "Export Tunnel…";
 "macDuplicateTunnelName (%@)" = "%@ copy";
 "macNameFieldExportTunnel" = "Export tunnel to:";

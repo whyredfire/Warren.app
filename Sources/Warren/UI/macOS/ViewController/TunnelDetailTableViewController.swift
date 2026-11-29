@@ -65,6 +65,7 @@ class TunnelDetailTableViewController: NSViewController {
     private var peerCards = [DetailsCard]()
     private var peerValueRows = [[TunnelViewModel.PeerField: EditableKeyValueRow]]()
     private var dnsEditor: LabelledListEditor?
+    private let warningsView = WarningsView()
     private var allowedIPsEditors = [PublicKey: LabelledListEditor]()
 
     private var statusObservationToken: ObservationToken?
@@ -174,7 +175,8 @@ class TunnelDetailTableViewController: NSViewController {
 
     /// Builds all the groups. Only a change in the peers or a saved edit needs this, since it ends the editing of allowed IPs.
     private func rebuild() {
-        var views: [NSView] = [sectionTitle(tr("tunnelSectionTitleInterface")), interfaceCard]
+        updateWarnings()
+        var views: [NSView] = [warningsView, sectionTitle(tr("tunnelSectionTitleInterface")), interfaceCard]
         fillInterfaceCard()
         peerCards = []
         peerValueRows = []
@@ -200,11 +202,16 @@ class TunnelDetailTableViewController: NSViewController {
         }
         contentStackView.setViews(views, in: .top)
         for view in views {
-            if view is DetailsCard || view is LabelledListEditor {
+            if view is DetailsCard || view is LabelledListEditor || view is WarningsView {
                 view.widthAnchor.constraint(equalTo: contentStackView.widthAnchor).isActive = true
                 contentStackView.setCustomSpacing(18, after: view)
             }
         }
+    }
+
+    /// Of the saved configuration, which the allowed IPs and DNS servers show too.
+    private func updateWarnings() {
+        warningsView.show(tunnel.tunnelConfiguration?.warnings(others: tunnelsManager.otherTunnels(than: tunnel)) ?? [])
     }
 
     private func sectionTitle(_ title: String) -> NSView {
@@ -328,6 +335,7 @@ class TunnelDetailTableViewController: NSViewController {
                 self.reloadEditors(from: current)
                 return
             }
+            self.updateWarnings()
             for peer in current.peers where reloadingAllowedIPs && Set(peer.allowedIPs) != Set(saved.peers.first { $0.publicKey == peer.publicKey }?.allowedIPs ?? []) {
                 self.allowedIPsEditors[peer.publicKey]?.load(Self.allowedIPRows(of: peer))
             }
