@@ -30,6 +30,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         wg_log(.info, message: "App version: \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))")
         let isLaunchedAtLogin = isLaunchingAtLogin
         LaunchAtLogin.enableOnFirstLaunch()
+        AppUpdater.shared.start()
 
         NSApp.mainMenu = MainMenu.make()
         setDockIconAndMainMenuVisibility(isVisible: !isLaunchedAtLogin)

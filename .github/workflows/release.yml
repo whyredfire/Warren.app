@@ -1,0 +1,74 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, e.g. 1.1.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-slim
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - run: '[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must look like 1.2.3"; exit 1; }'
+      - run: '[[ "$GITHUB_REF" == refs/heads/main ]] || { echo "Releases are made from main"; exit 1; }'
+
+  release:
+    needs: check
+    runs-on: xcode-27
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      RELEASES_URL: ${{ github.server_url }}/${{ github.repository }}/releases
+    steps:
+      # The build number is the commit count, so the whole history is needed
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: Sources/WireGuardHelper/go.mod
+          cache-dependency-path: Sources/WireGuardHelper/go.sum
+
+      - name: Set the version
+        run: |
+          plutil -replace CFBundleShortVersionString -string "$VERSION" Sources/Warren/UI/macOS/Info.plist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -am "chore: Release v${VERSION}"
+
+      - name: Build
+        run: scripts/build.sh
+
+      # Installed copies only accept updates signed with the key behind SUPublicEDKey
+      - name: Generate the appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          mkdir dist
+          ditto -c -k --sequesterRsrc --keepParent build/Warren.app dist/Warren.zip
+          echo "$SPARKLE_PRIVATE_KEY" | .build/artifacts/sparkle/Sparkle/bin/generate_appcast \
+            --ed-key-file - \
+            --download-url-prefix "${RELEASES_URL}/download/v${VERSION}/" \
+            --full-release-notes-url "$RELEASES_URL" \
+            dist
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag "v${VERSION}"
+          git push --atomic origin HEAD "v${VERSION}"
+          gh release create "v${VERSION}" dist/Warren.zip dist/appcast.xml --title "Warren ${VERSION}" --generate-notes

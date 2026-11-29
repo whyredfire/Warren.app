@@ -22,6 +22,8 @@ enum MainMenu {
         let aboutMenuItem = menu.addItem(withTitle: tr("macMenuAbout"),
             action: #selector(AppDelegate.aboutClicked), keyEquivalent: "")
         aboutMenuItem.target = NSApp.delegate
+        menu.addItem(withTitle: tr("macMenuCheckForUpdates"),
+            action: #selector(AppUpdater.checkForUpdates), keyEquivalent: "").target = AppUpdater.shared
 
         menu.addItem(NSMenuItem.separator())
 

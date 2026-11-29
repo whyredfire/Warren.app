@@ -14,6 +14,9 @@ let package = Package(
     platforms: [
         .macOS(.v26)
     ],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1")
+    ],
     targets: [
         .target(
             name: "WireGuardKit",
@@ -40,11 +43,14 @@ let package = Package(
         ),
         .executableTarget(
             name: "Warren",
-            dependencies: ["WireGuardKit", "RingLogger", "Highlighter", "Minizip"],
+            dependencies: ["WireGuardKit", "RingLogger", "Highlighter", "Minizip", .product(name: "Sparkle", package: "Sparkle")],
             exclude: appLocalizations.map { "\($0).lproj" } + [
                 "UI/macOS/Resources",
-                "UI/macOS/Info.plist"
-            ]
+                "UI/macOS/Info.plist",
+                "UI/macOS/Warren.entitlements"
+            ],
+            // scripts/build.sh puts Sparkle in the app's Frameworks.
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
         ),
         .testTarget(
             name: "WarrenTests",

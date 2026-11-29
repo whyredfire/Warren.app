@@ -321,6 +321,7 @@
 "macToolTipMoveTunnelDown" = "Move down, to a lower priority";
 "macTunnelsListToolTip" = "Drag to reorder. A tunnel gets the IPs it routes, except those a tunnel above it routes.";
 "macMenuAbout" = "About Warren";
+"macMenuCheckForUpdates" = "Check for Updates…";
 "macMenuQuit" = "Quit Warren";
 
 "macMenuHideApp" = "Hide Warren";

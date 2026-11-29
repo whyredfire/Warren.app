@@ -34,6 +34,12 @@
 	<string>Warren.Application</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/whyredfire/Warren.app/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>ehl96OHFDYy3+uIFWECYQ+l0qCBqJs7+G6EwH8a3qDw=</string>
 	<key>WireGuardGoVersion</key>
 	<string>$(WIREGUARD_GO_VERSION)</string>
 </dict>

@@ -35,15 +35,30 @@ fi
 sed -e "s/\$(APP_ID_MACOS)/$APP_ID/g" -e "s/\$(VERSION_ID)/$BUILD/g" -e "s/\$(WIREGUARD_GO_VERSION)/$GO_VERSION/g" \
     Sources/Warren/UI/macOS/Info.plist > "$APP/Contents/Info.plist"
 cp "$BIN/Warren" "$APP/Contents/MacOS/"
+mkdir -p "$APP/Contents/Frameworks"
+ditto .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework "$APP/Contents/Frameworks/Sparkle.framework"
+FRAMEWORK="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
+# Sparkle ships universal; keep only the Apple silicon half of each binary.
+for binary in Sparkle Autoupdate Updater.app/Contents/MacOS/Updater \
+    XPCServices/Downloader.xpc/Contents/MacOS/Downloader XPCServices/Installer.xpc/Contents/MacOS/Installer; do
+    lipo "$FRAMEWORK/$binary" -thin arm64 -output "$FRAMEWORK/$binary"
+done
 cp -R Sources/Warren/UI/macOS/Resources/ Sources/Warren/*.lproj "$APP/Contents/Resources/"
 for license in "WireGuard:COPYING" "Tailscale:Sources/WireGuardHelper/internal/tailscale/LICENSE" \
     "wireguard-go:Sources/WireGuardHelper/internal/bind/LICENSE"; do
     printf '%s\n\n%s\n\n\n' "${license%%:*}" "$(cat "${license#*:}")"
 done > "$APP/Contents/Resources/Acknowledgements.txt"
 
-# Sign inside-out: the helper, then the app.
+# Sign inside-out: Sparkle's nested executables, the framework, the helper, then the app.
+for item in XPCServices/Installer.xpc XPCServices/Downloader.xpc Autoupdate Updater.app; do
+    codesign --force --options runtime --sign "$SIGN_IDENTITY" "$FRAMEWORK/$item"
+done
+codesign --force --options runtime --sign "$SIGN_IDENTITY" "$APP/Contents/Frameworks/Sparkle.framework"
 codesign --force --options runtime --sign "$SIGN_IDENTITY" --identifier "$HELPER_LABEL" "$HELPER"
-codesign --force --options runtime --sign "$SIGN_IDENTITY" "$APP"
+case "$SIGN_IDENTITY" in
+    "Developer ID Application:"*) codesign --force --options runtime --sign "$SIGN_IDENTITY" "$APP" ;;
+    *) codesign --force --options runtime --sign "$SIGN_IDENTITY" --entitlements Sources/Warren/UI/macOS/Warren.entitlements "$APP" ;;
+esac
 codesign --verify --deep --strict "$APP"
 
 echo "Built $APP $VERSION ($BUILD)"
