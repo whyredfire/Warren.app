@@ -156,22 +156,43 @@ class TunnelsManager {
         let isChanged = tunnelName != oldName || tunnelConfiguration != oldConfiguration || tunnel.isSplitDNSEnabled != oldSplitDNS
         if isChanged && (tunnel.status == .active || tunnel.status == .activating) {
             // Restart the tunnel, so the changes are made effective.
-            tunnel.status = .restarting
-            Task {
-                _ = try? await helper?.request("down", name: oldName)
-                // Only now, so the tunnel keeps its priority while it restarts.
-                if tunnelName != oldName {
-                    await sendOrder().value
-                }
-                // Unless it was turned off, or went down with the helper's connection, in the meantime.
-                guard tunnel.status == .restarting else { return }
-                tunnel.status = .inactive
-                startActivation(of: tunnel)
-            }
+            restart(tunnel, runningAs: oldName)
         } else if tunnelName != oldName {
             sendOrder()
         }
         completionHandler(nil)
+    }
+
+    private func restart(_ tunnel: TunnelContainer, runningAs oldName: String) {
+        tunnel.status = .restarting
+        Task {
+            _ = try? await helper?.request("down", name: oldName)
+            // Only now, so the tunnel keeps its priority while it restarts.
+            if tunnel.name != oldName {
+                await sendOrder().value
+            }
+            // Unless it was turned off, or went down with the helper's connection, in the meantime.
+            guard tunnel.status == .restarting else { return }
+            tunnel.status = .inactive
+            startActivation(of: tunnel)
+        }
+    }
+
+    static let hostsEnabledDidChangeNotification = Notification.Name("TunnelsManagerHostsEnabledDidChange")
+    private static let hostsEnabledKey = "HostsEnabled"
+
+    /// Whether the tunnels have a hosts table, which their own resolver answers for.
+    static var areHostsEnabled: Bool {
+        UserDefaults.standard.bool(forKey: hostsEnabledKey)
+    }
+
+    /// Restarts the tunnels that are on and have hosts, so that their resolver starts or stops.
+    func setHostsEnabled(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: Self.hostsEnabledKey)
+        NotificationCenter.default.post(name: Self.hostsEnabledDidChangeNotification, object: nil)
+        for tunnel in tunnels where (tunnel.status == .active || tunnel.status == .activating) && tunnel.tunnelConfiguration?.interface.hosts.isEmpty == false {
+            restart(tunnel, runningAs: tunnel.name)
+        }
     }
 
     func remove(tunnel: TunnelContainer, completionHandler: @escaping (TunnelsManagerError?) -> Void) {
@@ -291,7 +312,7 @@ class TunnelsManager {
     private func activate(_ tunnel: TunnelContainer, with configuration: TunnelConfiguration, canInstallHelper: Bool) -> Task<Error?, Never> {
         tunnel.status = .activating
         activeTunnelNames.insert(tunnel.name)
-        let config = HelperTunnelConfig(configuration, name: tunnel.name, isSplitDNSEnabled: tunnel.isSplitDNSEnabled)
+        let config = HelperTunnelConfig(configuration, name: tunnel.name, isSplitDNSEnabled: tunnel.isSplitDNSEnabled, includingHosts: Self.areHostsEnabled)
         return Task {
             do {
                 try await connectedHelper(canInstall: canInstallHelper).request("up", config: config)

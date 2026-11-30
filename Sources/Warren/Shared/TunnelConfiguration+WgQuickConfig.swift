@@ -45,6 +45,7 @@ extension TunnelConfiguration {
         var attributes = [String: String]()
         var allowedIPLabels = [IPAddressRange: String]()
         var dnsLabels = [String: String]()
+        var hosts = [DNSHost]()
 
         for (lineIndex, line) in lines.enumerated() {
             var trimmedLine: String
@@ -58,6 +59,10 @@ extension TunnelConfiguration {
 
             trimmedLine = trimmedLine.trimmingCharacters(in: .whitespacesAndNewlines)
             let lowercasedLine = trimmedLine.lowercased()
+
+            if trimmedLine.isEmpty, parserState == .inInterfaceSection, let host = Self.host(fromComment: comment) {
+                hosts.append(host)
+            }
 
             if !trimmedLine.isEmpty {
                 if let equalsIndex = trimmedLine.firstIndex(of: "=") {
@@ -105,6 +110,7 @@ extension TunnelConfiguration {
                 if parserState == .inInterfaceSection {
                     var interface = try TunnelConfiguration.collate(interfaceAttributes: attributes)
                     interface.dnsLabels = dnsLabels
+                    interface.hosts = hosts
                     guard interfaceConfiguration == nil else { throw ParseError.multipleInterfaces }
                     interfaceConfiguration = interface
                 } else if parserState == .inPeerSection {
@@ -119,6 +125,7 @@ extension TunnelConfiguration {
                 attributes.removeAll()
                 allowedIPLabels.removeAll()
                 dnsLabels.removeAll()
+                hosts.removeAll()
             } else if lowercasedLine == "[peer]" {
                 parserState = .inPeerSection
                 attributes.removeAll()
@@ -153,6 +160,9 @@ extension TunnelConfiguration {
         if let mtu = interface.mtu {
             output.append("MTU = \(mtu)\n")
         }
+        for host in interface.hosts {
+            output.append("# Host = \(host.name) \(host.address)\n")
+        }
 
         for peer in peers {
             output.append("\n[Peer]\n")
@@ -171,6 +181,15 @@ extension TunnelConfiguration {
         }
 
         return output
+    }
+
+    /// A host from a comment line like `# Host = nas.home 10.0.0.5`. Any other comment is just a comment.
+    private static func host(fromComment comment: String) -> DNSHost? {
+        guard let equalsIndex = comment.firstIndex(of: "="),
+              comment[..<equalsIndex].trimmingCharacters(in: .whitespaces).lowercased() == "host" else { return nil }
+        let parts = comment[comment.index(after: equalsIndex)...].split(whereSeparator: \.isWhitespace).map(String.init)
+        guard parts.count == 2, DNSHost.isValidName(parts[0]), let address = DNSHost.normalizedAddress(parts[1]) else { return nil }
+        return DNSHost(name: parts[0].lowercased(), address: address)
     }
 
     /// The entries on one line, or one per line when any has a label, so that the label can follow it as a comment.

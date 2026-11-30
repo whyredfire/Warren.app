@@ -73,3 +73,32 @@ func TestGlobalDNSSearchOrder(t *testing.T) {
 		}
 	}
 }
+
+func TestHostDomainsWithGlobalDNS(t *testing.T) {
+	dir := t.TempDir()
+	var script string
+	c := NewOSConfigurator(t.Logf, "utun9")
+	c.resolverDir = dir
+	c.runScutil = func(s string) (string, error) { script += s; return "", nil }
+	cfg := OSConfig{Nameservers: []netip.Addr{netip.MustParseAddr("127.84.0.1")}, SearchDomains: []string{"home"}, HostDomains: []string{"nas.home"}}
+	if err := c.SetDNS(cfg); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(script, "d.add ServerAddresses * 127.84.0.1\n") {
+		t.Errorf("script\n%s\nwant global DNS", script)
+	}
+	file := filepath.Join(dir, "nas.home")
+	if got, _ := os.ReadFile(file); string(got) != "# Added by WireGuard for utun9\nnameserver 127.84.0.1\n" {
+		t.Errorf("resolver file = %q", got)
+	}
+	// The search domains are in the global DNS, not in a file.
+	if entries, _ := os.ReadDir(dir); len(entries) != 1 {
+		t.Errorf("resolver files: %v, want only nas.home", entries)
+	}
+	if err := c.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(file); !os.IsNotExist(err) {
+		t.Errorf("resolver file after closing: %v, want it removed", err)
+	}
+}

@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	version    = "9"
+	version    = "10"
 	socketPath = "/var/run/dev.whyredfire.warren.helper.sock"
 )
 
@@ -42,6 +42,7 @@ func main() {
 	if err := dns.RemoveStale(logf); err != nil {
 		logf("removing stale DNS configuration: %v", err)
 	}
+	removeStaleResolverAddrs(logf)
 	bind.AddControl(netns.Control(logf))
 
 	s := &server{logf: logf, log: ring, uid: *uid, requirement: *requirement, startTunnel: startTunnel,

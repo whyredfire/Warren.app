@@ -165,6 +165,12 @@
 "macSettingsShowInMenuBar" = "Show in menu bar";
 "macSettingsShowInDock" = "Show in Dock";
 "macSettingsShowInDockFooter" = "The Dock shows Warren only while its windows are open; hiding it there hides its menus too. Without the menu bar icon, open Warren from Spotlight or Applications to see its tunnels.";
+"macSettingsHosts" = "Hosts for each tunnel";
+"macSettingsHostsFooter" = "Adds a Hosts table to each tunnel’s details. While a tunnel is on, Warren answers for its hosts itself, before any DNS server.";
+"macHostsSectionTitle" = "Hosts";
+"macHostsName" = "Name";
+"macHostsAddress" = "Address";
+"macHostsFooter" = "While this tunnel is on, Warren answers for these names itself, before any DNS server. Names under them go to the tunnel’s DNS servers, and don’t resolve without any.";
 "macSettingsUpdates" = "Updates";
 "macSettingsHelper" = "Helper";
 "macSettingsHelperStatus" = "Status";

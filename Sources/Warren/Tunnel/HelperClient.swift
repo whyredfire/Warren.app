@@ -24,7 +24,7 @@ enum HelperError: LocalizedError {
 /// helper answers requests about different tunnels in any order.
 actor HelperClient {
     static let socketPath = "/var/run/dev.whyredfire.warren.helper.sock"
-    static let version = "9"
+    static let version = "10"
 
     struct Response: Decodable, Sendable {
         var id: Int?
@@ -210,9 +210,10 @@ struct HelperTunnelConfig: Encodable, Sendable {
     var dns: [String]
     var dnsSearch: [String]
     var splitDNS: Bool
+    var hosts: [DNSHost]
     var peers: [Peer]
 
-    init(_ configuration: TunnelConfiguration, name: String, isSplitDNSEnabled: Bool) {
+    init(_ configuration: TunnelConfiguration, name: String, isSplitDNSEnabled: Bool, includingHosts: Bool) {
         let interface = configuration.interface
         self.name = name
         privateKey = interface.privateKey.hexKey
@@ -222,6 +223,7 @@ struct HelperTunnelConfig: Encodable, Sendable {
         dns = interface.dns.map(\.stringRepresentation)
         dnsSearch = interface.dnsSearch
         splitDNS = isSplitDNSEnabled
+        hosts = includingHosts ? interface.hosts : []
         peers = configuration.peers.map { peer in
             Peer(publicKey: peer.publicKey.hexKey,
                  presharedKey: peer.preSharedKey?.hexKey,

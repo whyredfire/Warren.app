@@ -263,7 +263,7 @@ func (s *server) stop(name string) {
 	t.stop()
 	delete(s.tunnels, name)
 	s.mu.Unlock()
-	if len(t.dnsConfig.MatchDomains) > 0 {
+	if len(t.dnsConfig.MatchDomains) > 0 || len(t.dnsConfig.HostDomains) > 0 {
 		s.applyDNS()
 	}
 }

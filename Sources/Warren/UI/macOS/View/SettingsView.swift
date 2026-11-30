@@ -10,6 +10,7 @@ private final class SettingsState {
     var checksForUpdates = AppUpdater.shared.automaticallyChecks
     var showsDockIcon = AppDelegate.showsDockIcon
     var showsMenuBarIcon = AppDelegate.showsMenuBarIcon
+    var areHostsEnabled = TunnelsManager.areHostsEnabled
 
     var helperStatus = HelperStatus.notInstalled
     var isChangingHelper = false
@@ -85,6 +86,15 @@ struct SettingsView: View {
                 }))
             } footer: {
                 Text(tr("macSettingsShowInDockFooter")).foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle(tr("macSettingsHosts"), isOn: Binding(get: { state.areHostsEnabled }, set: { enabled in
+                    state.areHostsEnabled = enabled
+                    (NSApp.delegate as? AppDelegate)?.tunnelsManager?.setHostsEnabled(enabled)
+                }))
+            } footer: {
+                Text(tr("macSettingsHostsFooter")).foregroundStyle(.secondary)
             }
 
             Section {

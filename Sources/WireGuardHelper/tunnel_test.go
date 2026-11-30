@@ -8,6 +8,8 @@ import (
 	"net/netip"
 	"reflect"
 	"testing"
+
+	"wireguard-helper/internal/tailscale/dns"
 )
 
 func TestRoutes(t *testing.T) {
@@ -118,5 +120,42 @@ func TestPrefixedLog(t *testing.T) {
 	logf("started on %s", "utun4")
 	if want := "100%s up: started on utun4"; got != want {
 		t.Errorf("logged %q, want %q", got, want)
+	}
+}
+
+func TestDNSConfig(t *testing.T) {
+	server, resolverAddr := netip.MustParseAddr("10.0.0.53"), netip.MustParseAddr("127.84.0.1")
+	hosts := []Host{{"nas.home", netip.MustParseAddr("10.0.0.5")}, {"nas.home", netip.MustParseAddr("fd00::5")}, {"git.corp", netip.MustParseAddr("10.0.0.6")}}
+	for _, tc := range []struct {
+		name string
+		cfg  Config
+		want dns.OSConfig
+	}{
+		{"no hosts", Config{DNS: []netip.Addr{server}, DNSSearch: []string{"corp"}},
+			dns.OSConfig{Nameservers: []netip.Addr{server}, SearchDomains: []string{"corp"}}},
+		{"global", Config{DNS: []netip.Addr{server}, DNSSearch: []string{"corp"}, Hosts: hosts},
+			dns.OSConfig{Nameservers: []netip.Addr{resolverAddr}, SearchDomains: []string{"corp"}, HostDomains: []string{"nas.home", "git.corp"}}},
+		{"split", Config{DNS: []netip.Addr{server}, DNSSearch: []string{"corp"}, SplitDNS: true, Hosts: hosts},
+			dns.OSConfig{Nameservers: []netip.Addr{resolverAddr}, SearchDomains: []string{"corp"}, MatchDomains: []string{"corp", "nas.home", "git.corp"}}},
+		// Without DNS servers, the resolver mustn't become the Mac's DNS.
+		{"hosts only", Config{DNSSearch: []string{"corp"}, Hosts: hosts},
+			dns.OSConfig{Nameservers: []netip.Addr{resolverAddr}, MatchDomains: []string{"nas.home", "git.corp"}}},
+	} {
+		addr := resolverAddr
+		if tc.cfg.Hosts == nil {
+			addr = netip.Addr{}
+		}
+		if got := dnsConfig(tc.cfg, addr); !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("%s: got %+v, want %+v", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestValidHostName(t *testing.T) {
+	for name, want := range map[string]bool{"nas": true, "nas.home": true, "my-host_1.corp": true,
+		"": false, "../etc": false, "a/b": false, "a..b": false, "Nas": false, "a b": false} {
+		if got := validHostName(name); got != want {
+			t.Errorf("validHostName(%q) = %v, want %v", name, got, want)
+		}
 	}
 }

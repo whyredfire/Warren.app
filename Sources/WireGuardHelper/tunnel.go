@@ -6,12 +6,14 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"net"
 	"net/netip"
 	"os/exec"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"golang.zx2c4.com/wireguard/device"
@@ -20,6 +22,7 @@ import (
 	"wireguard-helper/internal/bind"
 	"wireguard-helper/internal/tailscale/dns"
 	"wireguard-helper/internal/tailscale/logger"
+	"wireguard-helper/internal/tailscale/resolver"
 )
 
 // Config is a tunnel's configuration as sent by the app. Keys are hex encoded.
@@ -32,7 +35,14 @@ type Config struct {
 	DNS        []netip.Addr   `json:"dns,omitempty"`
 	DNSSearch  []string       `json:"dnsSearch,omitempty"`
 	SplitDNS   bool           `json:"splitDNS,omitempty"`
+	Hosts      []Host         `json:"hosts,omitempty"`
 	Peers      []PeerConfig   `json:"peers"`
+}
+
+// Host is a name the tunnel's own resolver answers, before its DNS servers.
+type Host struct {
+	Name    string     `json:"name"`
+	Address netip.Addr `json:"address"`
 }
 
 type PeerConfig struct {
@@ -55,11 +65,19 @@ type tunnel struct {
 	}
 	dnsConfig dns.OSConfig
 	dnsSet    bool
+	resolver  *resolver.Resolver
 	endpoints []netip.AddrPort
 }
 
 func startTunnel(logf logger.Logf, cfg Config) (t *tunnel, err error) {
 	logf = prefixed(logf, cfg.Name)
+	// The names become resolver files, written as root.
+	for i, host := range cfg.Hosts {
+		cfg.Hosts[i].Name = strings.ToLower(strings.TrimSuffix(host.Name, "."))
+		if !validHostName(cfg.Hosts[i].Name) || !host.Address.IsValid() {
+			return nil, fmt.Errorf("invalid host %q", host.Name)
+		}
+	}
 	endpoints, err := resolveEndpoints(cfg.Peers, nil)
 	if err != nil {
 		return nil, err
@@ -113,12 +131,16 @@ func startTunnel(logf logger.Logf, cfg Config) (t *tunnel, err error) {
 		}
 	}
 
-	if len(cfg.DNS) > 0 {
-		t.dns = dns.NewOSConfigurator(logf, ifName)
-		t.dnsConfig = dns.OSConfig{Nameservers: cfg.DNS, SearchDomains: cfg.DNSSearch}
-		if cfg.SplitDNS {
-			t.dnsConfig.MatchDomains = cfg.DNSSearch
+	var resolverAddr netip.Addr
+	if len(cfg.Hosts) > 0 {
+		if t.resolver, err = startResolver(logf, cfg); err != nil {
+			return nil, fmt.Errorf("starting the DNS resolver: %w", err)
 		}
+		resolverAddr = t.resolver.Addr().Addr()
+	}
+	if len(cfg.DNS) > 0 || t.resolver != nil {
+		t.dns = dns.NewOSConfigurator(logf, ifName)
+		t.dnsConfig = dnsConfig(cfg, resolverAddr)
 	}
 
 	logf("started on %s", ifName)
@@ -130,7 +152,7 @@ func (t *tunnel) setDNS(position int) error {
 		return nil
 	}
 	order := 100000 + min(position, 9999)
-	if t.dnsSet && len(t.dnsConfig.MatchDomains) == 0 && t.dnsConfig.SearchOrder == order {
+	if t.dnsSet && len(t.dnsConfig.MatchDomains) == 0 && len(t.dnsConfig.HostDomains) == 0 && t.dnsConfig.SearchOrder == order {
 		return nil
 	}
 	t.dnsConfig.SearchOrder = order
@@ -146,6 +168,9 @@ func (t *tunnel) stop() {
 		if err := t.dns.Close(); err != nil {
 			t.logf("removing DNS: %v", err)
 		}
+	}
+	if t.resolver != nil {
+		stopResolver(t.logf, t.resolver)
 	}
 	// Closing the device destroys the interface, and with it its routes.
 	t.dev.Close()
@@ -168,6 +193,132 @@ func (t *tunnel) networkChanged() {
 	}
 	if err := t.dev.IpcSet(b.String()); err != nil {
 		t.logf("resetting endpoints: %v", err)
+	}
+}
+
+// dnsConfig is the tunnel's DNS: its DNS servers, or with hosts its resolver,
+// which forwards to them. The host names are match domains too, so that they
+// reach the resolver under a tunnel above with global DNS. Without DNS servers,
+// the resolver only gets the host names, and isn't the Mac's DNS.
+func dnsConfig(cfg Config, resolver netip.Addr) dns.OSConfig {
+	c := dns.OSConfig{Nameservers: cfg.DNS, SearchDomains: cfg.DNSSearch}
+	if cfg.SplitDNS {
+		c.MatchDomains = cfg.DNSSearch
+	}
+	if !resolver.IsValid() {
+		return c
+	}
+	var names []string
+	for _, host := range cfg.Hosts {
+		if !slices.Contains(names, host.Name) {
+			names = append(names, host.Name)
+		}
+	}
+	c.Nameservers = []netip.Addr{resolver}
+	switch {
+	case len(cfg.DNS) == 0:
+		return dns.OSConfig{Nameservers: c.Nameservers, MatchDomains: names}
+	case cfg.SplitDNS:
+		c.MatchDomains = append(slices.Clone(cfg.DNSSearch), names...)
+	default:
+		c.HostDomains = names
+	}
+	return c
+}
+
+func validHostName(name string) bool {
+	if name == "" || len(name) > 253 {
+		return false
+	}
+	for _, label := range strings.Split(name, ".") {
+		if label == "" || len(label) > 63 {
+			return false
+		}
+		for _, c := range label {
+			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '_') {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// resolverPrefix holds the loopback addresses of the tunnels' resolvers, one
+// each, as macOS tells DNS servers apart only by their address.
+var resolverPrefix = netip.MustParsePrefix("127.84.0.0/24")
+
+var resolverAddrs = struct {
+	sync.Mutex
+	used map[netip.Addr]bool
+}{used: map[netip.Addr]bool{}}
+
+func startResolver(logf logger.Logf, cfg Config) (*resolver.Resolver, error) {
+	resolverAddrs.Lock()
+	addr := resolverPrefix.Addr().Next()
+	for resolverAddrs.used[addr] {
+		addr = addr.Next()
+	}
+	if !resolverPrefix.Contains(addr) {
+		resolverAddrs.Unlock()
+		return nil, errors.New("too many resolvers")
+	}
+	resolverAddrs.used[addr] = true
+	resolverAddrs.Unlock()
+
+	hosts := map[string][]netip.Addr{}
+	for _, host := range cfg.Hosts {
+		hosts[host.Name] = append(hosts[host.Name], host.Address)
+	}
+	var upstreams []netip.AddrPort
+	for _, server := range cfg.DNS {
+		upstreams = append(upstreams, netip.AddrPortFrom(server, 53))
+	}
+	err := ifconfig("lo0", "alias", addr.String(), "netmask", "255.255.255.255")
+	var r *resolver.Resolver
+	if err == nil {
+		if r, err = resolver.Listen(logf, netip.AddrPortFrom(addr, 53), hosts, upstreams); err != nil {
+			ifconfig("lo0", "-alias", addr.String())
+		}
+	}
+	if err != nil {
+		releaseResolverAddr(addr)
+		return nil, err
+	}
+	logf("answering for %d hosts on %v", len(hosts), addr)
+	return r, nil
+}
+
+func stopResolver(logf logger.Logf, r *resolver.Resolver) {
+	addr := r.Addr().Addr()
+	r.Close()
+	if err := ifconfig("lo0", "-alias", addr.String()); err != nil {
+		logf("removing the resolver's address: %v", err)
+	}
+	releaseResolverAddr(addr)
+}
+
+func releaseResolverAddr(addr netip.Addr) {
+	resolverAddrs.Lock()
+	defer resolverAddrs.Unlock()
+	delete(resolverAddrs.used, addr)
+}
+
+// removeStaleResolverAddrs removes the resolvers' addresses that a previous
+// run left behind when it crashed.
+func removeStaleResolverAddrs(logf logger.Logf) {
+	lo0, err := net.InterfaceByName("lo0")
+	if err != nil {
+		return
+	}
+	addrs, _ := lo0.Addrs()
+	for _, a := range addrs {
+		if ipNet, ok := a.(*net.IPNet); ok {
+			if addr, ok := netip.AddrFromSlice(ipNet.IP); ok && resolverPrefix.Contains(addr.Unmap()) {
+				if err := ifconfig("lo0", "-alias", addr.Unmap().String()); err != nil {
+					logf("removing a stale resolver address: %v", err)
+				}
+			}
+		}
 	}
 }
 

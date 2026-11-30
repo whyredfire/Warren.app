@@ -40,4 +40,11 @@ extension TunnelConfiguration {
         }
         return TunnelConfiguration(name: name, interface: interface, peers: peers)
     }
+
+    /// The configuration with these hosts, each a name and its address.
+    func replacingHosts(_ rows: [(entry: String, label: String)]) -> TunnelConfiguration {
+        var interface = self.interface
+        interface.hosts = rows.compactMap { row in DNSHost.normalizedAddress(row.label).map { DNSHost(name: row.entry.lowercased(), address: $0) } }
+        return TunnelConfiguration(name: name, interface: interface, peers: peers)
+    }
 }

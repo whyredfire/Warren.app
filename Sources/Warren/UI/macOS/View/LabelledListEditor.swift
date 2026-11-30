@@ -11,7 +11,10 @@ class LabelledListEditor: NSView {
     var onChange: (([Row]) -> Void)?
 
     private let entryPlaceholder: String
+    private let labelPlaceholder: String
     private let isValid: (String) -> Bool
+    /// Set when the label is required, like a host's address, rather than a note.
+    private let isLabelValid: ((String) -> Bool)?
     private var rows = [Row]()
 
     private let tableView: NSTableView = {
@@ -34,11 +37,16 @@ class LabelledListEditor: NSView {
     private let addRemoveControl = NSSegmentedControl(images: [NSImage(named: NSImage.addTemplateName)!, NSImage(named: NSImage.removeTemplateName)!],
                                                       trackingMode: .momentary, target: nil, action: nil)
 
-    init(entryTitle: String, entryPlaceholder: String, isValid: @escaping (String) -> Bool) {
+    init(entryTitle: String, entryPlaceholder: String, labelTitle: String = tr("macEditAllowedIPsLabel"),
+         labelPlaceholder: String = tr("tunnelEditPlaceholderTextOptional"), isLabelValid: ((String) -> Bool)? = nil,
+         isValid: @escaping (String) -> Bool) {
         self.entryPlaceholder = entryPlaceholder
+        self.labelPlaceholder = labelPlaceholder
         self.isValid = isValid
+        self.isLabelValid = isLabelValid
         super.init(frame: .zero)
         tableView.tableColumns[0].title = entryTitle
+        tableView.tableColumns[1].title = labelTitle
 
         scrollView.documentView = tableView
         scrollView.hasVerticalScroller = false
@@ -88,9 +96,11 @@ class LabelledListEditor: NSView {
         tableHeightConstraint.constant = headerHeight + rowsHeight
     }
 
-    /// Leaves out the rows without a valid entry, like a new row still empty.
+    /// Leaves out the rows without a valid entry, or a required label, like a new row still empty.
     private func commit() {
-        onChange?(rows.map { ($0.entry.trimmingCharacters(in: .whitespaces), $0.label.trimmingCharacters(in: .whitespaces)) }.filter { isValid($0.entry) })
+        onChange?(rows.map { ($0.entry.trimmingCharacters(in: .whitespaces), $0.label.trimmingCharacters(in: .whitespaces)) }.filter { row in
+            isValid(row.entry) && isLabelValid?(row.label) ?? true
+        })
     }
 
     @objc private func addOrRemove() {
@@ -130,8 +140,8 @@ extension LabelledListEditor: NSTableViewDataSource, NSTableViewDelegate {
         cell.drawsBackground = false
         cell.lineBreakMode = .byTruncatingTail
         cell.delegate = self
-        cell.font = isAddress ? .monospacedSystemFont(ofSize: 0, weight: .regular) : .systemFont(ofSize: 0)
-        cell.placeholderString = isAddress ? entryPlaceholder : tr("tunnelEditPlaceholderTextOptional")
+        cell.font = isAddress || isLabelValid != nil ? .monospacedSystemFont(ofSize: 0, weight: .regular) : .systemFont(ofSize: 0)
+        cell.placeholderString = isAddress ? entryPlaceholder : labelPlaceholder
         cell.stringValue = isAddress ? rows[row].entry : rows[row].label
         return cellView
     }
@@ -139,7 +149,7 @@ extension LabelledListEditor: NSTableViewDataSource, NSTableViewDelegate {
 
 extension LabelledListEditor: NSTextFieldDelegate {
     func control(_ control: NSControl, textShouldEndEditing fieldEditor: NSText) -> Bool {
-        guard tableView.column(for: control) == 0 else { return true }
+        guard let isValid = tableView.column(for: control) == 0 ? isValid : isLabelValid else { return true }
         let entry = fieldEditor.string.trimmingCharacters(in: .whitespaces)
         if entry.isEmpty || isValid(entry) {
             return true

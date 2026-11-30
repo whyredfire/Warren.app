@@ -83,6 +83,8 @@ class TunnelDetailTableViewController: NSViewController {
     private var peerCards = [DetailsCard]()
     private var peerValueRows = [[TunnelViewModel.PeerField: EditableKeyValueRow]]()
     private var dnsEditor: LabelledListEditor?
+    private var hostsEditor: LabelledListEditor?
+    private var hostsObserver: NSObjectProtocol?
     private let warningsView = WarningsView()
     private let onDemandStack: NSStackView = {
         let stackView = NSStackView()
@@ -106,6 +108,9 @@ class TunnelDetailTableViewController: NSViewController {
         super.init(nibName: nil, bundle: nil)
         authorizationObserver = NotificationCenter.default.addObserver(forName: NetworkWatcher.authorizationDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.fillOnDemand() }
+        }
+        hostsObserver = NotificationCenter.default.addObserver(forName: TunnelsManager.hostsEnabledDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.rebuild() }
         }
         statusObservationToken = ObservationToken({ tunnel.status }) { [weak self] status in
             if status == .active {
@@ -205,7 +210,9 @@ class TunnelDetailTableViewController: NSViewController {
         peerValueRows = []
         dnsEditor = makeDNSEditor()
         allowedIPsEditors = [:]
-        let dnsViews = dnsEditor.map { [sectionTitle(TunnelViewModel.InterfaceField.dns.localizedUIString), $0, splitDNSGroup()] } ?? []
+        hostsEditor = TunnelsManager.areHostsEnabled ? makeHostsEditor() : nil
+        let dnsViews = (dnsEditor.map { [sectionTitle(TunnelViewModel.InterfaceField.dns.localizedUIString), $0, splitDNSGroup()] } ?? [])
+            + (hostsEditor.map { [sectionTitle(tr("macHostsSectionTitle")), Self.group([$0, Self.footer(tr("macHostsFooter"))])] } ?? [])
         for (index, peerData) in tunnelViewModel.peersData.enumerated() {
             let card = DetailsCard()
             peerCards.append(card)
@@ -305,11 +312,16 @@ class TunnelDetailTableViewController: NSViewController {
         splitDNSSwitch.action = #selector(splitDNSSwitched(_:))
         let card = DetailsCard()
         card.setRows([Self.controlRow(tr("tunnelEditSplitDNS"), [splitDNSSwitch])])
-        let group = NSStackView(views: [card, Self.footer(tr("tunnelEditSplitDNSTooltip"))])
+        return Self.group([card, Self.footer(tr("tunnelEditSplitDNSTooltip"))])
+    }
+
+    /// Views stacked as one group of the details, like a card and its footer.
+    private static func group(_ views: [NSView]) -> NSView {
+        let group = NSStackView(views: views)
         group.orientation = .vertical
         group.alignment = .leading
         group.spacing = 6
-        group.identifier = Self.groupIdentifier
+        group.identifier = groupIdentifier
         for view in group.views {
             view.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
         }
@@ -521,6 +533,17 @@ class TunnelDetailTableViewController: NSViewController {
     }
 
 
+    private func makeHostsEditor() -> LabelledListEditor? {
+        guard let interface = tunnel.tunnelConfiguration?.interface else { return nil }
+        let editor = LabelledListEditor(entryTitle: tr("macHostsName"), entryPlaceholder: "nas.home", labelTitle: tr("macHostsAddress"),
+                                        labelPlaceholder: "10.0.0.5", isLabelValid: { DNSHost.normalizedAddress($0) != nil }, isValid: DNSHost.isValidName)
+        editor.load(interface.hosts.map { ($0.name, $0.address) })
+        editor.onChange = { [weak self] rows in
+            self?.saveInPlace(reloadingAllowedIPs: false) { $0.replacingHosts(rows) }
+        }
+        return editor
+    }
+
     private static func allowedIPRows(of peer: PeerConfiguration) -> [LabelledListEditor.Row] {
         return peer.allowedIPs.map { ($0.stringRepresentation, peer.allowedIPLabels[$0] ?? "") }
     }
@@ -562,6 +585,7 @@ class TunnelDetailTableViewController: NSViewController {
 
     private func reloadEditors(from configuration: TunnelConfiguration) {
         dnsEditor?.load(Self.dnsRows(of: configuration.interface))
+        hostsEditor?.load(configuration.interface.hosts.map { ($0.name, $0.address) })
         for peer in configuration.peers {
             allowedIPsEditors[peer.publicKey]?.load(Self.allowedIPRows(of: peer))
         }

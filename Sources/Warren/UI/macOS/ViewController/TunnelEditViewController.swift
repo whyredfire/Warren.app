@@ -332,6 +332,7 @@ class TunnelEditViewController: NSViewController {
     private static func copyingLabels(from source: TunnelConfiguration, to target: TunnelConfiguration) -> TunnelConfiguration {
         var interface = target.interface
         interface.dnsLabels = source.interface.dnsLabels
+        interface.hosts = source.interface.hosts
         let peers = target.peers.map { peer in
             var peer = peer
             peer.allowedIPLabels = source.peers.first { $0.publicKey == peer.publicKey }?.allowedIPLabels ?? [:]

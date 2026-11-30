@@ -21,7 +21,10 @@ type OSConfig struct {
 	Nameservers   []netip.Addr
 	SearchDomains []string
 	MatchDomains  []string
-	SearchOrder   int // 0 is 100000
+	// HostDomains get resolver files even with global DNS, so that they reach
+	// Nameservers when another tunnel's global DNS comes first.
+	HostDomains []string
+	SearchOrder int // 0 is 100000
 }
 
 // NewOSConfigurator creates a new OS configurator for the tunnel on ifName.
@@ -59,13 +62,13 @@ func (c *darwinConfigurator) Close() error {
 }
 
 func (c *darwinConfigurator) SetDNS(cfg OSConfig) error {
+	fileDomains, searchDomains := cfg.MatchDomains, cfg.SearchDomains
 	if len(cfg.Nameservers) > 0 && len(cfg.MatchDomains) == 0 {
 		if err := c.setGlobalDNS(cfg); err != nil {
 			return err
 		}
-		return c.removeResolverFiles(func(domain string) bool { return true })
-	}
-	if err := c.removeGlobalDNS(); err != nil {
+		fileDomains, searchDomains = cfg.HostDomains, nil
+	} else if err := c.removeGlobalDNS(); err != nil {
 		return err
 	}
 
@@ -91,13 +94,13 @@ func (c *darwinConfigurator) SetDNS(cfg OSConfig) error {
 
 	// Add a dummy file to /etc/resolver with a "search ..." directive if we have
 	// search suffixes to add.
-	if len(cfg.SearchDomains) > 0 {
+	if len(searchDomains) > 0 {
 		searchFile := c.searchFile // fake DNS suffix+TLD to put our search
 		keep[searchFile] = true
 		var sbuf bytes.Buffer
 		sbuf.WriteString(c.header)
 		sbuf.WriteString("search")
-		for _, d := range cfg.SearchDomains {
+		for _, d := range searchDomains {
 			sbuf.WriteString(" ")
 			sbuf.WriteString(strings.TrimSuffix(d, "."))
 		}
@@ -107,7 +110,7 @@ func (c *darwinConfigurator) SetDNS(cfg OSConfig) error {
 		}
 	}
 
-	for _, d := range cfg.MatchDomains {
+	for _, d := range fileDomains {
 		fileBase := strings.TrimSuffix(d, ".")
 		keep[fileBase] = true
 
