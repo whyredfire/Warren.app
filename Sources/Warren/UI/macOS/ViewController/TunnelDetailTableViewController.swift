@@ -669,7 +669,7 @@ class TunnelDetailTableViewController: NSViewController {
         reloadRuntimeConfigurationTask = Task { [weak self] in
             while !Task.isCancelled, self != nil {
                 self?.reloadRuntimeConfiguration()
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(for: .seconds(5))
             }
         }
     }

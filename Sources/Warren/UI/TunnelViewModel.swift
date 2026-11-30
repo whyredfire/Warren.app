@@ -692,7 +692,8 @@ private func prettyTime(secondsLeft: Int64) -> String {
     if minutes > 0 {
         timeStrings.append(minutes == 1 ? tr(format: "tunnelHandshakeTimestampMinute (%d)", minutes) : tr(format: "tunnelHandshakeTimestampMinutes (%d)", minutes))
     }
-    if seconds > 0 {
+    // Only under a minute, as the details refresh every 5 seconds, which would make the seconds jump.
+    if seconds > 0 && timeStrings.isEmpty {
         timeStrings.append(seconds == 1 ? tr(format: "tunnelHandshakeTimestampSecond (%d)", seconds) : tr(format: "tunnelHandshakeTimestampSeconds (%d)", seconds))
     }
     return timeStrings.joined(separator: ", ")
