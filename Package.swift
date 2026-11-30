@@ -35,15 +35,9 @@ let package = Package(
             name: "Highlighter",
             publicHeadersPath: "."
         ),
-        .target(
-            name: "Minizip",
-            exclude: ["MiniZip64_info.txt"],
-            publicHeadersPath: ".",
-            linkerSettings: [.linkedLibrary("z")]
-        ),
         .executableTarget(
             name: "Warren",
-            dependencies: ["WireGuardKit", "RingLogger", "Highlighter", "Minizip", .product(name: "Sparkle", package: "Sparkle")],
+            dependencies: ["WireGuardKit", "RingLogger", "Highlighter", .product(name: "Sparkle", package: "Sparkle")],
             exclude: appLocalizations.map { "\($0).lproj" } + [
                 "UI/macOS/Resources",
                 "UI/macOS/Info.plist",
