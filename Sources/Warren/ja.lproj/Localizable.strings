@@ -1,29 +1,5 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
-// Generic alert action names
-
-
-"actionOK" = "OK";
-"actionCancel" = "キャンセル";
-"actionSave" = "保存";
-
-// Tunnels list UI
-
-"tunnelsListTitle" = "Warren";
-"tunnelsListSettingsButtonTitle" = "設定";
-"tunnelsListCenteredAddTunnelButtonTitle" = "トンネルの追加";
-"tunnelsListSwipeDeleteButtonTitle" = "削除";
-"tunnelsListSelectButtonTitle" = "選択";
-"tunnelsListSelectAllButtonTitle" = "すべて選択";
-"tunnelsListDeleteButtonTitle" = "削除";
-"tunnelsListSelectedTitle (%d)" = "%d 件選択";
-
-// Tunnels list menu
-
-"addTunnelMenuHeader" = "WireGuardトンネルの追加";
-"addTunnelMenuImportFile" = "ファイル、アーカイブから作成";
-"addTunnelMenuQRCode" = "QRコードから作成";
-"addTunnelMenuFromScratch" = "空の状態から作成";
 
 // Tunnels list alerts
 
@@ -33,35 +9,15 @@
 "alertImportedFromZipTitle (%d)" = "%d トンネルを作成しました";
 "alertImportedFromZipMessage (%1$d of %2$d)" = "ZIP アーカイブの %2$d 件中の %1$d トンネルを作成しました";
 
-"alertBadConfigImportTitle" = "トンネルをインポートできません";
-"alertBadConfigImportMessage (%@)" = "ファイル ‘%@’ には有効な WireGuard の設定がありません";
-
-"deleteTunnelsConfirmationAlertButtonTitle" = "削除";
-"deleteTunnelConfirmationAlertButtonMessage (%d)" = "%d トンネルを削除しますか?";
-"deleteTunnelsConfirmationAlertButtonMessage (%d)" = "%d トンネルを削除しますか?";
-
 // Tunnel detail and edit UI
-
-"newTunnelViewTitle" = "新規作成";
-"editTunnelViewTitle" = "設定の編集";
-
-"tunnelSectionTitleStatus" = "状態";
 
 "tunnelStatusInactive" = "無効";
 "tunnelStatusActivating" = "有効化中";
 "tunnelStatusActive" = "有効";
 "tunnelStatusDeactivating" = "無効化中";
-"tunnelStatusReasserting" = "再有効化中";
 "tunnelStatusRestarting" = "再起動中";
-"tunnelStatusWaiting" = "待機中";
 
-"macToggleStatusButtonActivate" = "有効化";
-"macToggleStatusButtonActivating" = "有効化中…";
 "macToggleStatusButtonDeactivate" = "無効化";
-"macToggleStatusButtonDeactivating" = "無効化中…";
-"macToggleStatusButtonReasserting" = "再有効化中…";
-"macToggleStatusButtonRestarting" = "再起動中…";
-"macToggleStatusButtonWaiting" = "待機中…";
 
 "tunnelSectionTitleInterface" = "インターフェース";
 
@@ -87,52 +43,9 @@
 "tunnelPeerLastHandshakeTime" = "直近のハンドシェイク";
 "tunnelPeerExcludePrivateIPs" = "プライベートIPを対象外にする";
 
-"tunnelSectionTitleOnDemand" = "オンデマンド有効化";
-
-"tunnelOnDemandCellular" = "モバイル回線";
-"tunnelOnDemandEthernet" = "イーサネット（有線LAN）";
-"tunnelOnDemandWiFi" = "Wi-Fi";
-"tunnelOnDemandSSIDsKey" = "SSID";
-
-"tunnelOnDemandAnySSID" = "すべてのSSID";
-"tunnelOnDemandOnlyTheseSSIDs" = "これらのSSIDのみ";
-"tunnelOnDemandExceptTheseSSIDs" = "これらのSSIDを除外";
-"tunnelOnDemandOnlySSID (%d)" = "%d 件のSSIDのみ";
-"tunnelOnDemandOnlySSIDs (%d)" = "%d 件のSSIDのみ";
-"tunnelOnDemandExceptSSID (%d)" = "%d 件のSSIDが対象外";
-"tunnelOnDemandExceptSSIDs (%d)" = "%d 件のSSIDが対象外";
-"tunnelOnDemandSSIDOptionDescriptionMac (%1$@: %2$@)" = "%1$@: %2$@";
-
-"tunnelOnDemandSSIDViewTitle" = "SSID";
-"tunnelOnDemandSectionTitleSelectedSSIDs" = "SSID";
-"tunnelOnDemandNoSSIDs" = "SSIDなし";
-"tunnelOnDemandSectionTitleAddSSIDs" = "SSIDの追加";
-"tunnelOnDemandAddMessageAddConnectedSSID (%@)" = "接続中の %@ を追加";
-"tunnelOnDemandAddMessageAddNewSSID" = "追加";
-
-"tunnelOnDemandKey" = "オンデマンド";
-"tunnelOnDemandOptionOff" = "オフ";
-"tunnelOnDemandOptionWiFiOnly" = "Wi-Fi のみ";
-"tunnelOnDemandOptionWiFiOrCellular" = "Wi-Fi または モバイル回線";
-"tunnelOnDemandOptionCellularOnly" = "モバイル回線のみ";
-"tunnelOnDemandOptionWiFiOrEthernet" = "Wi-Fi または 有線LAN";
-"tunnelOnDemandOptionEthernetOnly" = "有線LANのみ";
-
-"addPeerButtonTitle" = "ピアを追加";
-
 "deletePeerButtonTitle" = "ピアを削除";
-"deletePeerConfirmationAlertButtonTitle" = "削除";
-"deletePeerConfirmationAlertMessage" = "このピアを削除しますか？";
 
-"deleteTunnelButtonTitle" = "トンネルを削除";
-"deleteTunnelConfirmationAlertButtonTitle" = "削除";
-"deleteTunnelConfirmationAlertMessage" = "このトンネルを削除しますか？";
-
-"tunnelEditPlaceholderTextRequired" = "必須";
 "tunnelEditPlaceholderTextOptional" = "任意";
-"tunnelEditPlaceholderTextAutomatic" = "自動";
-"tunnelEditPlaceholderTextStronglyRecommended" = "設定を強く推奨";
-"tunnelEditPlaceholderTextOff" = "オフ";
 
 "tunnelPeerPersistentKeepaliveValue (%@)" = "%@ 秒ごと";
 "tunnelHandshakeTimestampNow" = "今";
@@ -155,11 +68,7 @@
 "tunnelPeerPresharedKeyEnabled" = "有効";
 
 // Error alerts while creating / editing a tunnel configuration
-/* Alert title for error in the interface data */
 
-"alertInvalidInterfaceTitle" = "無効なインターフェース";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidInterfaceMessageNameRequired" = "インターフェース名は必須の設定項目です";
 "alertInvalidInterfaceMessagePrivateKeyRequired" = "インターフェースの秘密鍵は必須の設定項目です";
 "alertInvalidInterfaceMessagePrivateKeyInvalid" = "インターフェースの秘密鍵はBase64でエンコードされた32バイトの長さでなければなりません";
@@ -168,10 +77,6 @@
 "alertInvalidInterfaceMessageMTUInvalid" = "インターフェースのMTUは576から65535の範囲内の値か、または未指定でなければなりません";
 "alertInvalidInterfaceMessageDNSInvalid" = "インターフェースのDNSサーバはカンマで区切られたIPアドレスのリストでなければなりません";
 
-/* Alert title for error in the peer data */
-"alertInvalidPeerTitle" = "無効なピア";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidPeerMessagePublicKeyRequired" = "ピアの公開鍵は必須の設定項目です";
 "alertInvalidPeerMessagePublicKeyInvalid" = "ピアの公開鍵はBase64でエンコードされた32バイトの長さでなければなりません";
 "alertInvalidPeerMessagePreSharedKeyInvalid" = "ピアの事前共有鍵はBase64でエンコードされた32バイトの長さでなければなりません";
@@ -180,46 +85,7 @@
 "alertInvalidPeerMessagePersistentKeepaliveInvalid" = "ピアの持続的キープアライブは0から65535の範囲内の値か、または未指定でなければなりません";
 "alertInvalidPeerMessagePublicKeyDuplicated" = "複数のピアで同じ公開鍵は使用できません";
 
-// Scanning QR code UI
-
-"scanQRCodeViewTitle" = "QRコードをスキャン";
-"scanQRCodeTipText" = "Tip: `qrencode -t ansiutf8 < tunnel.conf` で生成できます";
-
-// Scanning QR code alerts
-
-"alertScanQRCodeCameraUnsupportedTitle" = "カメラがサポートされていません";
-"alertScanQRCodeCameraUnsupportedMessage" = "この機器ではQRコードをスキャンできません";
-
-"alertScanQRCodeInvalidQRCodeTitle" = "無効なQRコード";
-"alertScanQRCodeInvalidQRCodeMessage" = "スキャンしたQRコードは有効なWireGuardの設定ではありません";
-
-"alertScanQRCodeUnreadableQRCodeTitle" = "無効なコード";
-"alertScanQRCodeUnreadableQRCodeMessage" = "スキャンしたコードが解読できません";
-
-"alertScanQRCodeNamePromptTitle" = "スキャンしたトンネル設定に名前をつけてください";
-
-// Settings UI
-
-"settingsViewTitle" = "設定";
-
-"settingsSectionTitleAbout" = "このプログラムについて";
-"settingsVersionKeyWireGuardForIOS" = "WireGuard for iOS";
-"settingsVersionKeyWireGuardGoBackend" = "WireGuard Go Backend";
-
-"settingsSectionTitleExportConfigurations" = "設定のエクスポート";
-"settingsExportZipButtonTitle" = "ZIPアーカイブとしてエクスポート";
-
-"settingsSectionTitleTunnelLog" = "ログ";
-"settingsViewLogButtonTitle" = "ログを参照する";
-
-// Log view
-
-"logViewTitle" = "ログ";
-
 // Log alerts
-
-"alertUnableToRemovePreviousLogTitle" = "ログのエクスポートに失敗";
-"alertUnableToRemovePreviousLogMessage" = "以前のログを消去できませんでした";
 
 "alertUnableToWriteLogTitle" = "ログのエクスポートに失敗";
 "alertUnableToWriteLogMessage" = "ファイルにログを書き込めません";
@@ -248,15 +114,7 @@
 
 // Tunnel management error alerts
 
-"alertTunnelActivationFailureTitle" = "有効化に失敗";
-"alertTunnelActivationFailureMessage" = "トンネルを有効化できませんでした。インターネットに接続しているか確認してください。";
 "alertTunnelActivationSavedConfigFailureMessage" = "保存済みの設定からトンネルの情報を取得できませんでした";
-"alertTunnelActivationBackendFailureMessage" = "Go バックエンドライブラリを起動できません";
-"alertTunnelActivationFileDescriptorFailureMessage" = "TUN デバイスのファイルディスクリプタを特定できません";
-"alertTunnelActivationSetNetworkSettingsMessage" = "トンネルオブジェクトにネットワーク設定を適用できません";
-
-"alertTunnelDNSFailureTitle" = "DNSによる名前解決失敗";
-"alertTunnelDNSFailureMessage" = "エンドポイントのドメイン名が解決できませんでした";
 
 "alertTunnelNameEmptyTitle" = "名前が未指定";
 "alertTunnelNameEmptyMessage" = "名前のないトンネルは作成できません";
@@ -280,14 +138,6 @@
  one of the alertSystemErrorMessage* listed further down */
 "alertTunnelActivationSystemErrorTitle" = "有効化に失敗";
 "alertTunnelActivationSystemErrorMessage (%@)" = "トンネルを有効化できませんでした。 %@";
-
-/* alertSystemErrorMessage* messages */
-"alertSystemErrorMessageTunnelConfigurationInvalid" = "設定が不正です";
-"alertSystemErrorMessageTunnelConfigurationDisabled" = "設定が無効化されています。";
-"alertSystemErrorMessageTunnelConnectionFailed" = "接続に失敗しました。";
-"alertSystemErrorMessageTunnelConfigurationStale" = "設定が他のプロセスによって更新されています";
-"alertSystemErrorMessageTunnelConfigurationReadWriteFailed" = "設定の読み取り、または書き込みに失敗しました。";
-"alertSystemErrorMessageTunnelConfigurationUnknown" = "不明なシステムエラー。";
 
 // Mac status bar menu / pulldown menu / main menu
 
@@ -352,8 +202,6 @@
 // Mac detail/edit view fields
 
 "macFieldKey (%@)" = "%@:";
-"macFieldOnDemand" = "オンデマンド:";
-"macFieldOnDemandSSIDs" = "SSID:";
 
 // Mac status display
 
@@ -393,26 +241,19 @@
 
 // Mac about dialog
 
-"macAppVersion (%@)" = "App version: %@";
 "macGoBackendVersion (%@)" = "Go backend version: %@";
 
 // Privacy
 
 "macExportPrivateData" = "トンネルの秘密鍵をエクスポート";
 "macViewPrivateData" = "トンネルの秘密鍵を表示";
-"iosExportPrivateData" = "トンネルの秘密鍵をエクスポートするために認証を行います";
-"iosViewPrivateData" = "トンネルの秘密鍵を表示するために認証を行います";
 
 // Mac alert
 
 "macConfirmAndQuitAlertMessage" = "トンネル管理画面を閉じますか？それともWarren自体を終了しますか？";
 "macConfirmAndQuitAlertInfo" = "トンネル管理画面を閉じても、メニューバーアイコンからWarrenを操作できます。";
-"macConfirmAndQuitInfoWithActiveTunnel (%@)" = "トンネル管理画面を閉じても、メニューバーアイコンからWarrenを操作できます。\n\n注意：Warren自体を終了しても、現在有効化済みのトンネル ('%@') はこのアプリケーションかシステム環境設定のネットワークパネルから無効化するまでは有効なままです。";
 "macConfirmAndQuitAlertQuitWireGuard" = "Warrenを終了";
 "macConfirmAndQuitAlertCloseWindow" = "トンネル管理画面を閉じる";
-
-"macAppExitingWithActiveTunnelMessage" = "有効化中のトンネルが残ったまま Warren を終了しようとしています";
-"macAppExitingWithActiveTunnelInfo" = "終了後もトンネルは有効なままです。無効化はこのアプリケーションを再度起動して行うか、システム環境設定のネットワークパネルから行います。";
 
 // Mac tooltip
 
@@ -426,19 +267,6 @@
 "macLogButtonTitleClose" = "閉じる";
 "macLogButtonTitleSave" = "保存…";
 
-// Mac unusable tunnel view
-
-"macUnusableTunnelMessage" = "このトンネルの設定がキーチェーン内に見つかりません。";
-"macUnusableTunnelInfo" = "このトンネルが他のユーザーによって作成されたものである場合、そのユーザーだけがこのトンネルの表示、編集、有効化ができます。";
-"macUnusableTunnelButtonTitleDeleteTunnel" = "トンネルを削除";
-
-// Mac App Store updating alert
-
-"macAppStoreUpdatingAlertMessage" = "App Store に Warren の更新版があります";
-"macAppStoreUpdatingAlertInfoWithOnDemand (%@)" = "トンネル '%@' のオンデマンド有効化を解除し、トンネルを無効にしてから App Store での更新を行ってください。";
-"macAppStoreUpdatingAlertInfoWithoutOnDemand (%@)" = "トンネル ‘%@’ を無効にしてから App Store での更新を行ってください。";
-
 // Donation
 
-"donateLink" = "♥ WireGuard プロジェクトに寄付する";
 "macTunnelsMenuTitle" = "Tunnels";

@@ -16,17 +16,6 @@ private func moved(_ list: [String], _ moves: [(from: Int, to: Int)]) -> [String
 private let list = ["a", "b", "c", "d", "e"]
 
 @Test(arguments: [
-    ([1, 4], 0, ["b", "e", "a", "c", "d"]), // dragged to the top
-    ([0, 2], 5, ["b", "d", "e", "a", "c"]), // to the end
-    ([0, 3], 2, ["b", "a", "d", "c", "e"]), // from above and below
-    ([2], 2, list), // onto itself
-    ([2], 3, list) // right below itself
-])
-func dragging(rows: [Int], to row: Int, result: [String]) {
-    #expect(moved(list, TunnelsManager.moves(of: IndexSet(rows), to: row)) == result)
-}
-
-@Test(arguments: [
     ([1, 4], -1, ["b", "a", "c", "e", "d"]),
     ([0, 3], -1, ["a", "b", "d", "c", "e"]), // the top one stays
     ([0, 1], -1, list),

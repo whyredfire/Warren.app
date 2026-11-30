@@ -1,29 +1,5 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
-// Generic alert action names
-
-
-"actionOK" = "OK";
-"actionCancel" = "Anuluj";
-"actionSave" = "Zapisz";
-
-// Tunnels list UI
-
-"tunnelsListTitle" = "Warren";
-"tunnelsListSettingsButtonTitle" = "Ustawienia";
-"tunnelsListCenteredAddTunnelButtonTitle" = "Dodaj tunel";
-"tunnelsListSwipeDeleteButtonTitle" = "Usuń";
-"tunnelsListSelectButtonTitle" = "Wybierz";
-"tunnelsListSelectAllButtonTitle" = "Wybierz wszystko";
-"tunnelsListDeleteButtonTitle" = "Usuń";
-"tunnelsListSelectedTitle (%d)" = "%d wybrano";
-
-// Tunnels list menu
-
-"addTunnelMenuHeader" = "Dodaj nowy tunel WireGuard";
-"addTunnelMenuImportFile" = "Utwórz z pliku lub archiwum";
-"addTunnelMenuQRCode" = "Utwórz za pomocą kodu QR";
-"addTunnelMenuFromScratch" = "Utwórz od podstaw";
 
 // Tunnels list alerts
 
@@ -33,35 +9,15 @@
 "alertImportedFromZipTitle (%d)" = "Utworzono %d tuneli";
 "alertImportedFromZipMessage (%1$d of %2$d)" = "Utworzono %1$d z %2$d tuneli z archiwum zip";
 
-"alertBadConfigImportTitle" = "Nie można zaimportować tunelu";
-"alertBadConfigImportMessage (%@)" = "Plik „%@” nie zawiera prawidłowej konfiguracji WireGuard";
-
-"deleteTunnelsConfirmationAlertButtonTitle" = "Usuń";
-"deleteTunnelConfirmationAlertButtonMessage (%d)" = "Usunąć %d tunel?";
-"deleteTunnelsConfirmationAlertButtonMessage (%d)" = "Usunąć %d tunele(i)?";
-
 // Tunnel detail and edit UI
-
-"newTunnelViewTitle" = "Nowa konfiguracja";
-"editTunnelViewTitle" = "Edytuj konfigurację";
-
-"tunnelSectionTitleStatus" = "Status";
 
 "tunnelStatusInactive" = "Nieaktywny";
 "tunnelStatusActivating" = "Aktywowanie";
 "tunnelStatusActive" = "Aktywny";
 "tunnelStatusDeactivating" = "Dezaktywowanie";
-"tunnelStatusReasserting" = "Reaktywowanie";
 "tunnelStatusRestarting" = "Restartowanie";
-"tunnelStatusWaiting" = "Trwa oczekiwanie";
 
-"macToggleStatusButtonActivate" = "Aktywuj";
-"macToggleStatusButtonActivating" = "Aktywowanie…";
 "macToggleStatusButtonDeactivate" = "Dezaktywuj";
-"macToggleStatusButtonDeactivating" = "Dezaktywowanie…";
-"macToggleStatusButtonReasserting" = "Reaktywowanie…";
-"macToggleStatusButtonRestarting" = "Restartowanie…";
-"macToggleStatusButtonWaiting" = "Oczekiwanie…";
 
 "tunnelSectionTitleInterface" = "Interfejs";
 
@@ -87,52 +43,9 @@
 "tunnelPeerLastHandshakeTime" = "Ostatni uścisk dłoni (handshake)";
 "tunnelPeerExcludePrivateIPs" = "Wyklucz prywatne adresy IP";
 
-"tunnelSectionTitleOnDemand" = "Aktywacja na żądanie";
-
-"tunnelOnDemandCellular" = "Dane komórkowe";
-"tunnelOnDemandEthernet" = "Ethernet";
-"tunnelOnDemandWiFi" = "Wi-Fi";
-"tunnelOnDemandSSIDsKey" = "Identyfikatory SSID";
-
-"tunnelOnDemandAnySSID" = "Dowolny SSID";
-"tunnelOnDemandOnlyTheseSSIDs" = "Tylko te SSID";
-"tunnelOnDemandExceptTheseSSIDs" = "Z wyjątkiem tych SSID";
-"tunnelOnDemandOnlySSID (%d)" = "Tylko %d SSID";
-"tunnelOnDemandOnlySSIDs (%d)" = "Tylko te %d SSID";
-"tunnelOnDemandExceptSSID (%d)" = "Z wyjątkiem %d SSID";
-"tunnelOnDemandExceptSSIDs (%d)" = "Z wyjątkiem tych %d SSID";
-"tunnelOnDemandSSIDOptionDescriptionMac (%1$@: %2$@)" = "%1$@: %2$@";
-
-"tunnelOnDemandSSIDViewTitle" = "Identyfikatory SSID";
-"tunnelOnDemandSectionTitleSelectedSSIDs" = "Identyfikatory SSID";
-"tunnelOnDemandNoSSIDs" = "Brak SSID";
-"tunnelOnDemandSectionTitleAddSSIDs" = "Dodaj SSID";
-"tunnelOnDemandAddMessageAddConnectedSSID (%@)" = "Dodaj połączony: %@";
-"tunnelOnDemandAddMessageAddNewSSID" = "Dodaj nowy";
-
-"tunnelOnDemandKey" = "Na żądanie";
-"tunnelOnDemandOptionOff" = "Wył.";
-"tunnelOnDemandOptionWiFiOnly" = "Tylko Wi-Fi";
-"tunnelOnDemandOptionWiFiOrCellular" = "Wi-Fi i dane sieci komórkowej";
-"tunnelOnDemandOptionCellularOnly" = "Tylko dane sieci komórkowej";
-"tunnelOnDemandOptionWiFiOrEthernet" = "Wi-Fi lub sieć ethernet";
-"tunnelOnDemandOptionEthernetOnly" = "Tylko sieć ethernet";
-
-"addPeerButtonTitle" = "Dodaj Peer'a";
-
 "deletePeerButtonTitle" = "Usuń peer'a";
-"deletePeerConfirmationAlertButtonTitle" = "Usuń";
-"deletePeerConfirmationAlertMessage" = "Usunąć tego peer'a?";
 
-"deleteTunnelButtonTitle" = "Usuń tunel";
-"deleteTunnelConfirmationAlertButtonTitle" = "Usuń";
-"deleteTunnelConfirmationAlertMessage" = "Usunąć ten tunel?";
-
-"tunnelEditPlaceholderTextRequired" = "Wymagane";
 "tunnelEditPlaceholderTextOptional" = "Opcjonalne";
-"tunnelEditPlaceholderTextAutomatic" = "Automatycznie wybrany";
-"tunnelEditPlaceholderTextStronglyRecommended" = "Zalecane";
-"tunnelEditPlaceholderTextOff" = "Wył.";
 
 "tunnelPeerPersistentKeepaliveValue (%@)" = "co %@ sekund";
 "tunnelHandshakeTimestampNow" = "Teraz";
@@ -155,11 +68,7 @@
 "tunnelPeerPresharedKeyEnabled" = "włączony";
 
 // Error alerts while creating / editing a tunnel configuration
-/* Alert title for error in the interface data */
 
-"alertInvalidInterfaceTitle" = "Niewłaściwy interfejs";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidInterfaceMessageNameRequired" = "Nazwa interfejsu jest wymagana";
 "alertInvalidInterfaceMessagePrivateKeyRequired" = "Klucz prywatny interfejsu jest wymagany";
 "alertInvalidInterfaceMessagePrivateKeyInvalid" = "Klucz prywatny interfejsu musi być 32-bajtowym kluczem zakodowanym w base64";
@@ -168,10 +77,6 @@
 "alertInvalidInterfaceMessageMTUInvalid" = "Wartość MTU musi wynosić pomiędzy 576 a 65535 lub nieokreślona";
 "alertInvalidInterfaceMessageDNSInvalid" = "Serwery DNS interfejsu muszą być listą adresów IP rozdzielonych przecinkami";
 
-/* Alert title for error in the peer data */
-"alertInvalidPeerTitle" = "Nieprawidłowy peer";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidPeerMessagePublicKeyRequired" = "Klucz publiczny peer'a jest wymagany";
 "alertInvalidPeerMessagePublicKeyInvalid" = "Klucz prywatny peer'a musi być 32-bajtowym kluczem zakodowanym w base64";
 "alertInvalidPeerMessagePreSharedKeyInvalid" = "Klucz publiczny peer'a musi być 32-bajtowym kluczem zakodowanym w base64";
@@ -180,46 +85,7 @@
 "alertInvalidPeerMessagePersistentKeepaliveInvalid" = "Interwał podtrzymywania połączenia musi wynosić pomiędzy 0 a 65535 lub nieokreślony";
 "alertInvalidPeerMessagePublicKeyDuplicated" = "Dwa lub więcej peer'ów nie może współdzielić tego samego klucza publicznego";
 
-// Scanning QR code UI
-
-"scanQRCodeViewTitle" = "Skanuj kod QR";
-"scanQRCodeTipText" = "Wskazówka: wygeneruj za pomocą `qrencode -t ansiutf8 < tunnel.conf`";
-
-// Scanning QR code alerts
-
-"alertScanQRCodeCameraUnsupportedTitle" = "Kamera nie jest obsługiwana";
-"alertScanQRCodeCameraUnsupportedMessage" = "To urządzenie nie jest w stanie zeskanować kodów QR";
-
-"alertScanQRCodeInvalidQRCodeTitle" = "Nieprawidłowy kod QR";
-"alertScanQRCodeInvalidQRCodeMessage" = "Zeskanowany kod QR nie jest poprawną konfiguracją WireGuard";
-
-"alertScanQRCodeUnreadableQRCodeTitle" = "Nieprawidłowy kod";
-"alertScanQRCodeUnreadableQRCodeMessage" = "Zeskanowany kod nie mógł zostać odczytany";
-
-"alertScanQRCodeNamePromptTitle" = "Nazwij zeskanowany tunel";
-
-// Settings UI
-
-"settingsViewTitle" = "Ustawienia";
-
-"settingsSectionTitleAbout" = "O programie";
-"settingsVersionKeyWireGuardForIOS" = "WireGuard dla iOS";
-"settingsVersionKeyWireGuardGoBackend" = "WireGuard Go Backend";
-
-"settingsSectionTitleExportConfigurations" = "Eksportuj konfiguracje";
-"settingsExportZipButtonTitle" = "Eksportuj do archiwum zip";
-
-"settingsSectionTitleTunnelLog" = "Log";
-"settingsViewLogButtonTitle" = "Wyświetl log";
-
-// Log view
-
-"logViewTitle" = "Log";
-
 // Log alerts
-
-"alertUnableToRemovePreviousLogTitle" = "Export logów nie powiódł się";
-"alertUnableToRemovePreviousLogMessage" = "Nie można usunąć już istniejących logów";
 
 "alertUnableToWriteLogTitle" = "Eksport logów nie powiódł się";
 "alertUnableToWriteLogMessage" = "Nie można zapisać logów do pliku";
@@ -248,15 +114,7 @@
 
 // Tunnel management error alerts
 
-"alertTunnelActivationFailureTitle" = "Błąd aktywacji tunelu";
-"alertTunnelActivationFailureMessage" = "Tunel nie mógł zostać aktywowany. Upewnij się, że jesteś podłączony do Internetu.";
 "alertTunnelActivationSavedConfigFailureMessage" = "Nie można odczytać informacji o tunelu z zapisanej konfiguracji.";
-"alertTunnelActivationBackendFailureMessage" = "Nie udało się włącz tunelu bazując na bibliotece Go.";
-"alertTunnelActivationFileDescriptorFailureMessage" = "Nie można określić opisu urządzenia TUN.";
-"alertTunnelActivationSetNetworkSettingsMessage" = "Nie można zastosować ustawień sieci do tunelu.";
-
-"alertTunnelDNSFailureTitle" = "Nieudane rozpoznanie DNS";
-"alertTunnelDNSFailureMessage" = "Jedna lub więcej domen nie może zostać odnalezionych.";
 
 "alertTunnelNameEmptyTitle" = "Nie podano nazwy";
 "alertTunnelNameEmptyMessage" = "Nie można utworzyć tunelu z pustą nazwą";
@@ -280,14 +138,6 @@
  one of the alertSystemErrorMessage* listed further down */
 "alertTunnelActivationSystemErrorTitle" = "Błąd aktywacji tunelu";
 "alertTunnelActivationSystemErrorMessage (%@)" = "Błąd aktywacji tunelu. %@";
-
-/* alertSystemErrorMessage* messages */
-"alertSystemErrorMessageTunnelConfigurationInvalid" = "Ta konfiguracja jest nieprawidłowa.";
-"alertSystemErrorMessageTunnelConfigurationDisabled" = "Konfiguracja jest wyłączona.";
-"alertSystemErrorMessageTunnelConnectionFailed" = "Połączenie nie powiodło się.";
-"alertSystemErrorMessageTunnelConfigurationStale" = "Konfiguracja jest przestarzała.";
-"alertSystemErrorMessageTunnelConfigurationReadWriteFailed" = "Czytanie lub zapisywanie konfiguracji nie powiodło się.";
-"alertSystemErrorMessageTunnelConfigurationUnknown" = "Nieznany błąd systemowy.";
 
 // Mac status bar menu / pulldown menu / main menu
 
@@ -352,8 +202,6 @@
 // Mac detail/edit view fields
 
 "macFieldKey (%@)" = "%@:";
-"macFieldOnDemand" = "Na żądanie:";
-"macFieldOnDemandSSIDs" = "Identyfikatory SSID:";
 
 // Mac status display
 
@@ -393,26 +241,19 @@
 
 // Mac about dialog
 
-"macAppVersion (%@)" = "Wersja aplikacji: %@";
 "macGoBackendVersion (%@)" = "Wersja backend'u Go: %@";
 
 // Privacy
 
 "macExportPrivateData" = "eksportuj klucze prywatne tunelu";
 "macViewPrivateData" = "wyświetl klucze prywatne tunelu";
-"iosExportPrivateData" = "Uwierzytelnij, aby wyeksportować klucze prywatne tuneli.";
-"iosViewPrivateData" = "Uwierzytelnij, aby zobaczyć klucze prywatne.";
 
 // Mac alert
 
 "macConfirmAndQuitAlertMessage" = "Czy chcesz zamknąć menedżera tuneli czy wyłączyć całkowicie Warren?";
 "macConfirmAndQuitAlertInfo" = "Jeśli zamkniesz menedżera tuneli, Warren będzie nadal dostępny z ikony w pasku menu.";
-"macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Jeśli zamkniesz menedżera tuneli, Warren będzie nadal dostępny z ikony w pasku menu.\n\nZauważ, że jeśli opuścisz Warren całkowicie aktywny tunel („%@”) pozostanie aktywny, dopóki nie wyłączysz go z tej aplikacji lub przez panel sieci w ustawieniach systemowych.";
 "macConfirmAndQuitAlertQuitWireGuard" = "Wyjdź z programu Warren";
 "macConfirmAndQuitAlertCloseWindow" = "Zamknij menedżera tuneli";
-
-"macAppExitingWithActiveTunnelMessage" = "Warren jest wyłączany wraz z aktywnym tunelem";
-"macAppExitingWithActiveTunnelInfo" = "Tunel pozostanie aktywny po wyjściu. Możesz go wyłączyć, ponownie otwierając tę aplikację lub przez panel sieci w ustawieniach systemowych.";
 
 // Mac tooltip
 
@@ -426,19 +267,6 @@
 "macLogButtonTitleClose" = "Zamknij";
 "macLogButtonTitleSave" = "Zapisz…";
 
-// Mac unusable tunnel view
-
-"macUnusableTunnelMessage" = "Konfiguracja dla tego tunelu nie może zostać znaleziona w pęku kluczy.";
-"macUnusableTunnelInfo" = "W przypadku, gdy ten tunel został utworzony przez innego użytkownika, tylko ten użytkownik może przeglądać, edytować lub aktywować ten tunel.";
-"macUnusableTunnelButtonTitleDeleteTunnel" = "Usuń tunel";
-
-// Mac App Store updating alert
-
-"macAppStoreUpdatingAlertMessage" = "App Store chce zaktualizować Warren";
-"macAppStoreUpdatingAlertInfoWithOnDemand (%@)" = "Proszę najpierw wyłączyć aktywację na żądanie tunelu „%@”, dezaktywować go, a dopiero następnie kontynuować aktualizację w App Store.";
-"macAppStoreUpdatingAlertInfoWithoutOnDemand (%@)" = "Proszę dezaktywować tunel „%@”, a następnie kontynuować aktualizację w App Store.";
-
 // Donation
 
-"donateLink" = "♥ Dotacja dla projektu WireGuard";
 "macTunnelsMenuTitle" = "Tunnels";

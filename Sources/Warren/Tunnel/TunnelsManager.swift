@@ -202,32 +202,12 @@ class TunnelsManager {
         completionHandler(lastError)
     }
 
-    func moveTunnels(at indices: IndexSet, to row: Int) -> TunnelsManagerError? {
-        apply(Self.moves(of: indices, to: row))
-    }
-
     func moveTunnels(at indices: IndexSet, by offset: Int) -> TunnelsManagerError? {
         apply(Self.moves(of: indices, by: offset, count: tunnels.count))
     }
 
     func canMoveTunnels(at indices: IndexSet, by offset: Int) -> Bool {
         !Self.moves(of: indices, by: offset, count: tunnels.count).isEmpty
-    }
-
-    /// The moves, made one after the other, that put the rows before `row`, as when dropped in the list.
-    nonisolated static func moves(of indices: IndexSet, to row: Int) -> [(from: Int, to: Int)] {
-        var moves = [(from: Int, to: Int)]()
-        var movedFromAbove = 0, movedFromBelow = 0
-        for index in indices {
-            if index < row {
-                moves.append((index - movedFromAbove, row - 1))
-                movedFromAbove += 1
-            } else {
-                moves.append((index, row + movedFromBelow))
-                movedFromBelow += 1
-            }
-        }
-        return moves.filter { $0.from != $0.to }
     }
 
     /// The moves that take each row up (-1) or down (1) a place, unless another of them takes it.

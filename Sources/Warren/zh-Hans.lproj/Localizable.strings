@@ -1,29 +1,5 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
-// Generic alert action names
-
-
-"actionOK" = "确定";
-"actionCancel" = "取消";
-"actionSave" = "保存";
-
-// Tunnels list UI
-
-"tunnelsListTitle" = "Warren";
-"tunnelsListSettingsButtonTitle" = "设置";
-"tunnelsListCenteredAddTunnelButtonTitle" = "添加隧道";
-"tunnelsListSwipeDeleteButtonTitle" = "删除";
-"tunnelsListSelectButtonTitle" = "选择";
-"tunnelsListSelectAllButtonTitle" = "全选";
-"tunnelsListDeleteButtonTitle" = "删除";
-"tunnelsListSelectedTitle (%d)" = "已选择 %d 项";
-
-// Tunnels list menu
-
-"addTunnelMenuHeader" = "新建 WireGuard 隧道";
-"addTunnelMenuImportFile" = "导入配置或压缩包";
-"addTunnelMenuQRCode" = "扫描二维码";
-"addTunnelMenuFromScratch" = "手动创建";
 
 // Tunnels list alerts
 
@@ -33,35 +9,15 @@
 "alertImportedFromZipTitle (%d)" = "导入了 %d 项";
 "alertImportedFromZipMessage (%1$d of %2$d)" = "通过压缩包导入了 %2$d 项中的 %1$d 项";
 
-"alertBadConfigImportTitle" = "无法导入隧道";
-"alertBadConfigImportMessage (%@)" = "在文件 ‘%@’ 中未发现有效的 WireGuard 配置";
-
-"deleteTunnelsConfirmationAlertButtonTitle" = "删除";
-"deleteTunnelConfirmationAlertButtonMessage (%d)" = "删除 %d 隧道?";
-"deleteTunnelsConfirmationAlertButtonMessage (%d)" = "删除 %d 个隧道?";
-
 // Tunnel detail and edit UI
-
-"newTunnelViewTitle" = "新建配置";
-"editTunnelViewTitle" = "编辑配置";
-
-"tunnelSectionTitleStatus" = "状态";
 
 "tunnelStatusInactive" = "未激活";
 "tunnelStatusActivating" = "启动中";
 "tunnelStatusActive" = "激活";
 "tunnelStatusDeactivating" = "停用中";
-"tunnelStatusReasserting" = "正在重新启动";
 "tunnelStatusRestarting" = "重启中";
-"tunnelStatusWaiting" = "等待中";
 
-"macToggleStatusButtonActivate" = "启动";
-"macToggleStatusButtonActivating" = "启动中…";
 "macToggleStatusButtonDeactivate" = "停用";
-"macToggleStatusButtonDeactivating" = "停用中…";
-"macToggleStatusButtonReasserting" = "正在重新启动…";
-"macToggleStatusButtonRestarting" = "重启中…";
-"macToggleStatusButtonWaiting" = "等待中...";
 
 "tunnelSectionTitleInterface" = "接口";
 
@@ -87,52 +43,9 @@
 "tunnelPeerLastHandshakeTime" = "最新的握手";
 "tunnelPeerExcludePrivateIPs" = "排除局域网";
 
-"tunnelSectionTitleOnDemand" = "按需启动";
-
-"tunnelOnDemandCellular" = "蜂窝数据";
-"tunnelOnDemandEthernet" = "以太网";
-"tunnelOnDemandWiFi" = "Wi-Fi";
-"tunnelOnDemandSSIDsKey" = "无线网络名称(SSID)";
-
-"tunnelOnDemandAnySSID" = "任何SSID";
-"tunnelOnDemandOnlyTheseSSIDs" = "只有这些SSIDs";
-"tunnelOnDemandExceptTheseSSIDs" = "除了这些SSIDs";
-"tunnelOnDemandOnlySSID (%d)" = "只有 %d SSID";
-"tunnelOnDemandOnlySSIDs (%d)" = "只有 %d 这些SSIDs";
-"tunnelOnDemandExceptSSID (%d)" = "除了 %d SSID";
-"tunnelOnDemandExceptSSIDs (%d)" = "除了 %d 这些 SSIDs";
-"tunnelOnDemandSSIDOptionDescriptionMac (%1$@: %2$@)" = "%1$@：%2$@";
-
-"tunnelOnDemandSSIDViewTitle" = "无线网络名称(SSID)";
-"tunnelOnDemandSectionTitleSelectedSSIDs" = "无线网络名称(SSID)";
-"tunnelOnDemandNoSSIDs" = "没有 SSIDs";
-"tunnelOnDemandSectionTitleAddSSIDs" = "添加 SSIDs";
-"tunnelOnDemandAddMessageAddConnectedSSID (%@)" = "添加连接：%@";
-"tunnelOnDemandAddMessageAddNewSSID" = "新增";
-
-"tunnelOnDemandKey" = "按需";
-"tunnelOnDemandOptionOff" = "关闭";
-"tunnelOnDemandOptionWiFiOnly" = "仅限 Wi-Fi";
-"tunnelOnDemandOptionWiFiOrCellular" = "Wi-Fi 或蜂窝数据";
-"tunnelOnDemandOptionCellularOnly" = "仅限蜂窝数据";
-"tunnelOnDemandOptionWiFiOrEthernet" = "Wi-Fi 或以太网";
-"tunnelOnDemandOptionEthernetOnly" = "仅限以太网";
-
-"addPeerButtonTitle" = "添加节点";
-
 "deletePeerButtonTitle" = "删除节点";
-"deletePeerConfirmationAlertButtonTitle" = "删除";
-"deletePeerConfirmationAlertMessage" = "删除此节点？";
 
-"deleteTunnelButtonTitle" = "删除隧道";
-"deleteTunnelConfirmationAlertButtonTitle" = "删除";
-"deleteTunnelConfirmationAlertMessage" = "删除此隧道？";
-
-"tunnelEditPlaceholderTextRequired" = "必填";
 "tunnelEditPlaceholderTextOptional" = "可选";
-"tunnelEditPlaceholderTextAutomatic" = "自动";
-"tunnelEditPlaceholderTextStronglyRecommended" = "强烈建议";
-"tunnelEditPlaceholderTextOff" = "关闭";
 
 "tunnelPeerPersistentKeepaliveValue (%@)" = "每隔 %@ 秒";
 "tunnelHandshakeTimestampNow" = "刚刚";
@@ -155,11 +68,7 @@
 "tunnelPeerPresharedKeyEnabled" = "已启用";
 
 // Error alerts while creating / editing a tunnel configuration
-/* Alert title for error in the interface data */
 
-"alertInvalidInterfaceTitle" = "无效接口";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidInterfaceMessageNameRequired" = "必须填写接口名称";
 "alertInvalidInterfaceMessagePrivateKeyRequired" = "需要接口的私钥";
 "alertInvalidInterfaceMessagePrivateKeyInvalid" = "接口的私钥必须是用base64编码的32字节密钥";
@@ -168,10 +77,6 @@
 "alertInvalidInterfaceMessageMTUInvalid" = "接口的MTU必须介于 576 至 65535 之间，或不指定。";
 "alertInvalidInterfaceMessageDNSInvalid" = "接口的DNS服务器必须是逗号分隔的 IP 地址列表";
 
-/* Alert title for error in the peer data */
-"alertInvalidPeerTitle" = "节点无效";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidPeerMessagePublicKeyRequired" = "需要节点的公钥";
 "alertInvalidPeerMessagePublicKeyInvalid" = "节点的公钥必须是用base64编码的32字节密钥";
 "alertInvalidPeerMessagePreSharedKeyInvalid" = "节点的预共享密钥必须是用base64编码的32字节密钥";
@@ -180,46 +85,7 @@
 "alertInvalidPeerMessagePersistentKeepaliveInvalid" = "节点的连接保活间隔必须介于 0 至 65535 之间，或不指定";
 "alertInvalidPeerMessagePublicKeyDuplicated" = "两个或多个节点不能拥有相同的公钥";
 
-// Scanning QR code UI
-
-"scanQRCodeViewTitle" = "扫描二维码";
-"scanQRCodeTipText" = "提示：使用命令 `qrencode -t ansiutf8 < tunnel.conf` 生成二维码";
-
-// Scanning QR code alerts
-
-"alertScanQRCodeCameraUnsupportedTitle" = "不支持的照相机";
-"alertScanQRCodeCameraUnsupportedMessage" = "此设备不能扫描二维码";
-
-"alertScanQRCodeInvalidQRCodeTitle" = "二维码无效";
-"alertScanQRCodeInvalidQRCodeMessage" = "扫描的二维码不是有效的 WireGuard 配置";
-
-"alertScanQRCodeUnreadableQRCodeTitle" = "代码无效";
-"alertScanQRCodeUnreadableQRCodeMessage" = "扫描的二维码无法读取";
-
-"alertScanQRCodeNamePromptTitle" = "请命名扫描的隧道";
-
-// Settings UI
-
-"settingsViewTitle" = "设置";
-
-"settingsSectionTitleAbout" = "关于";
-"settingsVersionKeyWireGuardForIOS" = "WireGuard for iOS";
-"settingsVersionKeyWireGuardGoBackend" = "WireGuard Go Backend";
-
-"settingsSectionTitleExportConfigurations" = "导出配置";
-"settingsExportZipButtonTitle" = "导出zip档案";
-
-"settingsSectionTitleTunnelLog" = "日志";
-"settingsViewLogButtonTitle" = "查看日志";
-
-// Log view
-
-"logViewTitle" = "日志";
-
 // Log alerts
-
-"alertUnableToRemovePreviousLogTitle" = "导出日志失败";
-"alertUnableToRemovePreviousLogMessage" = "已存在的日志无法被清除";
 
 "alertUnableToWriteLogTitle" = "导出日志失败";
 "alertUnableToWriteLogMessage" = "无法将日志写入文件";
@@ -248,15 +114,7 @@
 
 // Tunnel management error alerts
 
-"alertTunnelActivationFailureTitle" = "启动失败";
-"alertTunnelActivationFailureMessage" = "隧道无法启动。请确保您已连接到互联网。";
 "alertTunnelActivationSavedConfigFailureMessage" = "无法从保存的配置中获取隧道信息。";
-"alertTunnelActivationBackendFailureMessage" = "无法启动 Go 后端连接库。";
-"alertTunnelActivationFileDescriptorFailureMessage" = "无法确定 TUN 设备文件描述符。";
-"alertTunnelActivationSetNetworkSettingsMessage" = "无法将网络设置应用到隧道对象。";
-
-"alertTunnelDNSFailureTitle" = "DBS解析失败";
-"alertTunnelDNSFailureMessage" = "一个或多个端点的域名无法解析";
 
 "alertTunnelNameEmptyTitle" = "没有输入名称";
 "alertTunnelNameEmptyMessage" = "不能创建名称为空的隧道";
@@ -280,14 +138,6 @@
  one of the alertSystemErrorMessage* listed further down */
 "alertTunnelActivationSystemErrorTitle" = "启动失败";
 "alertTunnelActivationSystemErrorMessage (%@)" = "隧道无法启动。%@";
-
-/* alertSystemErrorMessage* messages */
-"alertSystemErrorMessageTunnelConfigurationInvalid" = "配置无效";
-"alertSystemErrorMessageTunnelConfigurationDisabled" = "配置已禁用。";
-"alertSystemErrorMessageTunnelConnectionFailed" = "连接失败。";
-"alertSystemErrorMessageTunnelConfigurationStale" = "配置过旧。";
-"alertSystemErrorMessageTunnelConfigurationReadWriteFailed" = "读取或写入配置失败。";
-"alertSystemErrorMessageTunnelConfigurationUnknown" = "未知的系统错误。";
 
 // Mac status bar menu / pulldown menu / main menu
 
@@ -352,8 +202,6 @@
 // Mac detail/edit view fields
 
 "macFieldKey (%@)" = "%@:";
-"macFieldOnDemand" = "按需:";
-"macFieldOnDemandSSIDs" = "无线网络名称(SSID)：";
 
 // Mac status display
 
@@ -393,26 +241,19 @@
 
 // Mac about dialog
 
-"macAppVersion (%@)" = "应用版本：%@";
 "macGoBackendVersion (%@)" = "Go 后端版本：%@";
 
 // Privacy
 
 "macExportPrivateData" = "导出隧道私钥";
 "macViewPrivateData" = "查看隧道私钥";
-"iosExportPrivateData" = "认证以导出隧道私钥。";
-"iosViewPrivateData" = "认证以查看隧道私钥。";
 
 // Mac alert
 
 "macConfirmAndQuitAlertMessage" = "您想要关闭隧道管理器还是完全退出 Warren？";
 "macConfirmAndQuitAlertInfo" = "如果您关闭了隧道管理器，可继续从菜单栏图标使用 Warren 。";
-"macConfirmAndQuitInfoWithActiveTunnel (%@)" = "如果您关闭了隧道管理器，可继续从菜单栏图标使用 Warren 。\n\n请注意，如果您完全退出 Warren ，当前活动的隧道('%@')将仍然有效，直到您从此应用程序或通过系统偏好设置中的网络面板停用。";
 "macConfirmAndQuitAlertQuitWireGuard" = "退出 Warren";
 "macConfirmAndQuitAlertCloseWindow" = "关闭隧道管理器";
-
-"macAppExitingWithActiveTunnelMessage" = "Warren 正在退出，且还有一个激活的隧道。";
-"macAppExitingWithActiveTunnelInfo" = "退出后隧道将保持激活。您可以通过重新打开此应用程序或系统偏好设置中的网络面板来禁用它。";
 
 // Mac tooltip
 
@@ -426,19 +267,6 @@
 "macLogButtonTitleClose" = "关闭";
 "macLogButtonTitleSave" = "保存…";
 
-// Mac unusable tunnel view
-
-"macUnusableTunnelMessage" = "无法在钥匙串中找到此隧道的配置。";
-"macUnusableTunnelInfo" = "如果此隧道是由其他用户创建的，只有该用户可以查看、编辑或启动此隧道。";
-"macUnusableTunnelButtonTitleDeleteTunnel" = "删除隧道";
-
-// Mac App Store updating alert
-
-"macAppStoreUpdatingAlertMessage" = "App Store 想要更新 Warren";
-"macAppStoreUpdatingAlertInfoWithOnDemand (%@)" = "请禁用隧道 ”%@“ 的按需使用，停用它，然后继续在 App Store 中更新。";
-"macAppStoreUpdatingAlertInfoWithoutOnDemand (%@)" = "请禁用隧道 ”%@“ ，然后继续在 App Store 中更新。";
-
 // Donation
 
-"donateLink" = "♥ 为 WireGuard 捐赠";
 "macTunnelsMenuTitle" = "Tunnels";

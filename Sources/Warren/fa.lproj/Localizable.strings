@@ -1,29 +1,5 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
-// Generic alert action names
-
-
-"actionOK" = "باشه";
-"actionCancel" = "لغو";
-"actionSave" = "ذخیره";
-
-// Tunnels list UI
-
-"tunnelsListTitle" = "Warren";
-"tunnelsListSettingsButtonTitle" = "تنظیمات";
-"tunnelsListCenteredAddTunnelButtonTitle" = "اضافه کردن تونل";
-"tunnelsListSwipeDeleteButtonTitle" = "حذف";
-"tunnelsListSelectButtonTitle" = "انتخاب";
-"tunnelsListSelectAllButtonTitle" = "انتخاب همه";
-"tunnelsListDeleteButtonTitle" = "حذف";
-"tunnelsListSelectedTitle (%d)" = "%d انتخاب شد";
-
-// Tunnels list menu
-
-"addTunnelMenuHeader" = "اضافه کردن تونل جدید وایرگارد";
-"addTunnelMenuImportFile" = "ساختن از طریق پرونده یا آرشیو";
-"addTunnelMenuQRCode" = "ساختن از طریق QR کد";
-"addTunnelMenuFromScratch" = "ساختن از طریق خراش دادن";
 
 // Tunnels list alerts
 
@@ -31,34 +7,15 @@
 
 "alertImportedFromZipTitle (%d)" = "%d تونل ایجاد شد";
 
-"alertBadConfigImportTitle" = "نمی‌توان تونل را وارد کرد";
-
-"deleteTunnelsConfirmationAlertButtonTitle" = "حذف";
-"deleteTunnelConfirmationAlertButtonMessage (%d)" = "تونل %d حذف شود؟";
-"deleteTunnelsConfirmationAlertButtonMessage (%d)" = "%d تونل حذف شود؟";
-
 // Tunnel detail and edit UI
-
-"newTunnelViewTitle" = "پیکربندی جدید";
-"editTunnelViewTitle" = "ویرایش پیکربندی";
-
-"tunnelSectionTitleStatus" = "وضعیت";
 
 "tunnelStatusInactive" = "غیرفعال";
 "tunnelStatusActivating" = "در حال فعال‌سازی";
 "tunnelStatusActive" = "فعال";
 "tunnelStatusDeactivating" = "در حال غیرفعال‌سازی";
-"tunnelStatusReasserting" = "در حال فعال‌سازی مجدد";
 "tunnelStatusRestarting" = "در حال راه‌اندازی مجدد";
-"tunnelStatusWaiting" = "در حال انتظار";
 
-"macToggleStatusButtonActivate" = "فعال‌سازی";
-"macToggleStatusButtonActivating" = "در حال فعال‌سازی…";
 "macToggleStatusButtonDeactivate" = "غیر فعال‌سازی";
-"macToggleStatusButtonDeactivating" = "در حال غیرفعال‌سازی…";
-"macToggleStatusButtonReasserting" = "در حال فعال‌سازی مجدد…";
-"macToggleStatusButtonRestarting" = "در حال راه‌اندازی دوباره…";
-"macToggleStatusButtonWaiting" = "در حال انتظار…";
 
 "tunnelSectionTitleInterface" = "رابط";
 
@@ -84,52 +41,9 @@
 "tunnelPeerLastHandshakeTime" = "آخرین handshake";
 "tunnelPeerExcludePrivateIPs" = "مستثنی کردن IPهای خصوصی";
 
-"tunnelSectionTitleOnDemand" = "فعال‌سازی هنگام-درخواست";
-
-"tunnelOnDemandCellular" = "داده همراه";
-"tunnelOnDemandEthernet" = "اترنت";
-"tunnelOnDemandWiFi" = "وای-فای";
-"tunnelOnDemandSSIDsKey" = "SSIDها";
-
-"tunnelOnDemandAnySSID" = "هر SSID";
-"tunnelOnDemandOnlyTheseSSIDs" = "فقط این SSIDها";
-"tunnelOnDemandExceptTheseSSIDs" = "به‌جز این SSIDها";
-"tunnelOnDemandOnlySSID (%d)" = "تنها %d SSID";
-"tunnelOnDemandOnlySSIDs (%d)" = "تنها %d SSID";
-"tunnelOnDemandExceptSSID (%d)" = "به‌جز %d SSID";
-"tunnelOnDemandExceptSSIDs (%d)" = "به‌جز %d SSID";
-"tunnelOnDemandSSIDOptionDescriptionMac (%1$@: %2$@)" = "%1$@: %2$@";
-
-"tunnelOnDemandSSIDViewTitle" = "SSIDها";
-"tunnelOnDemandSectionTitleSelectedSSIDs" = "SSIDها";
-"tunnelOnDemandNoSSIDs" = "هیچ SSIDای";
-"tunnelOnDemandSectionTitleAddSSIDs" = "افزودن SSIDها";
-"tunnelOnDemandAddMessageAddConnectedSSID (%@)" = "افزودن متصل: %@";
-"tunnelOnDemandAddMessageAddNewSSID" = "افزودن جدید";
-
-"tunnelOnDemandKey" = "هنگام درخواست";
-"tunnelOnDemandOptionOff" = "خاموش";
-"tunnelOnDemandOptionWiFiOnly" = "فقط هنگام استفاده از Wi-Fi";
-"tunnelOnDemandOptionWiFiOrCellular" = "وای‌فای یا داده همراه";
-"tunnelOnDemandOptionCellularOnly" = "فقط داده همراه";
-"tunnelOnDemandOptionWiFiOrEthernet" = "وای‌فای یا اترنت";
-"tunnelOnDemandOptionEthernetOnly" = "تنها اترنت";
-
-"addPeerButtonTitle" = "افزودن همتا";
-
 "deletePeerButtonTitle" = "حذف همتا";
-"deletePeerConfirmationAlertButtonTitle" = "حذف";
-"deletePeerConfirmationAlertMessage" = "این همتا حذف شود؟";
 
-"deleteTunnelButtonTitle" = "حذف تونل";
-"deleteTunnelConfirmationAlertButtonTitle" = "حذف";
-"deleteTunnelConfirmationAlertMessage" = "این تونل حذف شود؟";
-
-"tunnelEditPlaceholderTextRequired" = "الزامی است";
 "tunnelEditPlaceholderTextOptional" = "دلخواه";
-"tunnelEditPlaceholderTextAutomatic" = "خودکار";
-"tunnelEditPlaceholderTextStronglyRecommended" = "بسیار پیشنهاد می‌شود";
-"tunnelEditPlaceholderTextOff" = "خاموش";
 
 "tunnelPeerPersistentKeepaliveValue (%@)" = "هر %@ ثانیه";
 "tunnelHandshakeTimestampNow" = "هم اکنون";
@@ -151,47 +65,11 @@
 "tunnelPeerPresharedKeyEnabled" = "فعال شده";
 
 // Error alerts while creating / editing a tunnel configuration
-/* Alert title for error in the interface data */
 
-"alertInvalidInterfaceTitle" = "رابط نامعتبر است";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidInterfaceMessageNameRequired" = "نام رابط الزامی است";
 "alertInvalidInterfaceMessagePrivateKeyRequired" = "کلید خصوصی رابط الزامی است";
 
-/* Alert title for error in the peer data */
-"alertInvalidPeerTitle" = "همتای نامعتبر";
-
-// Scanning QR code UI
-
-"scanQRCodeViewTitle" = "اسکن کد QR";
-
-// Scanning QR code alerts
-
-"alertScanQRCodeCameraUnsupportedTitle" = "دوربین پشتیبانی نمی‌شود";
-
-"alertScanQRCodeInvalidQRCodeTitle" = "کد QR نامعتبر";
-
-"alertScanQRCodeUnreadableQRCodeTitle" = "کد نامعتبر";
-
-// Settings UI
-
-"settingsViewTitle" = "تنظیمات";
-
-"settingsSectionTitleAbout" = "درباره ما";
-"settingsVersionKeyWireGuardForIOS" = "WireGuard برای iOS";
-"settingsExportZipButtonTitle" = "برون‌بری بایگانی زیپ";
-
-"settingsSectionTitleTunnelLog" = "گزارش رویداد";
-"settingsViewLogButtonTitle" = "مشاهده‌ی گزارش رویداد";
-
-// Log view
-
-"logViewTitle" = "گزارش وقایع";
-
 // Log alerts
-
-"alertUnableToRemovePreviousLogTitle" = "برون‌برد گزارش رویداد ناموفق بود";
 
 "alertUnableToWriteLogTitle" = "برون‌برد گزارش رویداد ناموفق بود";
 
@@ -204,8 +82,6 @@
 "alertNoTunnelsInImportedZipArchiveTitle" = "هیچ تونلی در آرشیو زیپ نیست";
 
 // Tunnel management error alerts
-
-"alertTunnelActivationFailureTitle" = "شکست در فعال‌سازی";
 
 "alertTunnelNameEmptyTitle" = "نامی افزوده نشده";
 
@@ -225,13 +101,6 @@
 /* The alert message for this alert shall include
  one of the alertSystemErrorMessage* listed further down */
 "alertTunnelActivationSystemErrorTitle" = "شکست در فعال‌سازی";
-
-/* alertSystemErrorMessage* messages */
-"alertSystemErrorMessageTunnelConfigurationInvalid" = "پیکربندی نامعتبر است.";
-"alertSystemErrorMessageTunnelConfigurationDisabled" = "پیکربندی غیرفعال است.";
-"alertSystemErrorMessageTunnelConnectionFailed" = "ﺍﺗﺼﺎﻝ ﻧﺎﻣﻮﻓﻖ ﺑﻮﺩ.";
-"alertSystemErrorMessageTunnelConfigurationStale" = "پیکربندی کهنه است.";
-"alertSystemErrorMessageTunnelConfigurationUnknown" = "خطای ناشناخته سیستم.";
 
 // Mac status bar menu / pulldown menu / main menu
 
@@ -292,8 +161,6 @@
 // Mac detail/edit view fields
 
 "macFieldKey (%@)" = "%@:";
-"macFieldOnDemand" = "هنگام-درخواست:";
-"macFieldOnDemandSSIDs" = "SSIDها:";
 
 // Mac status display
 
@@ -321,10 +188,6 @@
 "macAlertAllowedIPInvalid (%@)" = "IP مجاز ‘%@’ نامعتبر است";
 "macAlertEndpointInvalid (%@)" = "نقطه پایان ‘%@’ نامعتبر است";
 
-// Mac about dialog
-
-"macAppVersion (%@)" = "نگارش برنامه: %@";
-
 // Privacy
 
 "macExportPrivateData" = "برو‌ن‌بری کلید‌های خصوصی تونل";
@@ -342,21 +205,15 @@
 "macLogColumnTitleLogMessage" = "پیام گزارش رویداد";
 "macLogButtonTitleClose" = "بستن";
 "macLogButtonTitleSave" = "ذخیره…";
-"macUnusableTunnelButtonTitleDeleteTunnel" = "حذف تونل";
 
 // Donation
 
-"donateLink" = "♥ کمک مالی به پروژه WireGuard";
 "alertInvalidInterfaceMessageListenPortInvalid" = "Interface’s listen port must be between 0 and 65535, or unspecified";
 "tunnelHandshakeTimestampSystemClockBackward" = "(System clock wound backwards)";
 "macAlertNoInterface" = "Configuration must have an ‘Interface’ section.";
-"alertScanQRCodeCameraUnsupportedMessage" = "This device is not able to scan QR codes";
 "macConfirmAndQuitAlertInfo" = "If you close the tunnels manager, Warren will continue to be available from the menu bar icon.";
-"macUnusableTunnelInfo" = "In case this tunnel was created by another user, only that user can view, edit, or activate this tunnel.";
 "alertTunnelActivationErrorTunnelIsNotInactiveMessage" = "The tunnel is already active or in the process of being activated";
-"alertTunnelActivationSetNetworkSettingsMessage" = "Unable to apply network settings to tunnel object.";
 "alertCantOpenInputConfFileTitle" = "Unable to import from file";
-"alertScanQRCodeInvalidQRCodeMessage" = "The scanned QR code is not a valid WireGuard configuration";
 "macConfirmAndQuitAlertMessage" = "Do you want to close the tunnels manager or quit Warren entirely?";
 "alertTunnelActivationSavedConfigFailureMessage" = "Unable to retrieve tunnel information from the saved configuration.";
 "macAlertInfoUnrecognizedInterfaceKey" = "Valid keys are: ‘PrivateKey’, ‘ListenPort’, ‘Address’, ‘DNS’ and ‘MTU’.";
@@ -366,8 +223,6 @@
 "alertInvalidPeerMessageEndpointInvalid" = "Peer’s endpoint must be of the form ‘host:port’ or ‘[host]:port’";
 "alertInvalidPeerMessagePublicKeyDuplicated" = "Two or more peers cannot have the same public key";
 "alertInvalidPeerMessagePreSharedKeyInvalid" = "Peer’s preshared key must be a 32-byte key in base64 encoding";
-"macAppExitingWithActiveTunnelInfo" = "The tunnel will remain active after exiting. You may disable it by reopening this application or through the Network panel in System Preferences.";
-"alertTunnelActivationFailureMessage" = "The tunnel could not be activated. Please ensure that you are connected to the Internet.";
 "alertCantOpenInputZipFileMessage" = "The zip archive could not be read.";
 "alertInvalidInterfaceMessagePrivateKeyInvalid" = "Interface’s private key must be a 32-byte key in base64 encoding";
 "alertInvalidInterfaceMessageDNSInvalid" = "Interface’s DNS servers must be a list of comma-separated IP addresses";
@@ -375,30 +230,14 @@
 "alertInvalidPeerMessagePublicKeyRequired" = "Peer’s public key is required";
 "alertCantOpenOutputZipFileForWritingMessage" = "Could not open zip file for writing.";
 "alertInvalidPeerMessagePublicKeyInvalid" = "Peer’s public key must be a 32-byte key in base64 encoding";
-"alertSystemErrorMessageTunnelConfigurationReadWriteFailed" = "Reading or writing the configuration failed.";
-"macAppExitingWithActiveTunnelMessage" = "Warren is exiting with an active tunnel";
-"alertTunnelDNSFailureMessage" = "One or more endpoint domains could not be resolved.";
 "alertInvalidInterfaceMessageAddressInvalid" = "Interface addresses must be a list of comma-separated IP addresses, optionally in CIDR notation";
-"alertTunnelDNSFailureTitle" = "DNS resolution failure";
 "macMenuToggleStatus" = "Toggle Status";
 "alertCantOpenInputZipFileTitle" = "Unable to read zip archive";
-"alertScanQRCodeUnreadableQRCodeMessage" = "The scanned code could not be read";
 "macAlertMultipleInterfaces" = "Configuration must have only one ‘Interface’ section.";
-"macAppStoreUpdatingAlertMessage" = "App Store would like to update Warren";
-"macUnusableTunnelMessage" = "The configuration for this tunnel cannot be found in the keychain.";
-"iosViewPrivateData" = "Authenticate to view tunnel private keys.";
 "macToolTipToggleStatus" = "Toggle status (⌘T)";
 "macTunnelsMenuTitle" = "Tunnels";
-"scanQRCodeTipText" = "Tip: Generate with `qrencode -t ansiutf8 < tunnel.conf`";
 "macAlertInfoUnrecognizedPeerKey" = "Valid keys are: ‘PublicKey’, ‘PresharedKey’, ‘AllowedIPs’, ‘Endpoint’ and ‘PersistentKeepalive’";
 "alertInvalidPeerMessageAllowedIPsInvalid" = "Peer’s allowed IPs must be a list of comma-separated IP addresses, optionally in CIDR notation";
 "alertTunnelAlreadyExistsWithThatNameMessage" = "A tunnel with that name already exists";
-"iosExportPrivateData" = "Authenticate to export tunnel private keys.";
-"alertScanQRCodeNamePromptTitle" = "Please name the scanned tunnel";
-"alertUnableToRemovePreviousLogMessage" = "The pre-existing log could not be cleared";
-"alertTunnelActivationBackendFailureMessage" = "Unable to turn on Go backend library.";
-"settingsSectionTitleExportConfigurations" = "Export configurations";
-"settingsVersionKeyWireGuardGoBackend" = "WireGuard Go Backend";
 "alertCantOpenOutputZipFileForWritingTitle" = "Unable to create zip archive";
 "alertNoTunnelsInImportedZipArchiveMessage" = "No .conf tunnel files were found inside the zip archive.";
-"alertTunnelActivationFileDescriptorFailureMessage" = "Unable to determine TUN device file descriptor.";

@@ -1,29 +1,5 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
-// Generic alert action names
-
-
-"actionOK" = "OK";
-"actionCancel" = "Anulare";
-"actionSave" = "Salvare";
-
-// Tunnels list UI
-
-"tunnelsListTitle" = "Warren";
-"tunnelsListSettingsButtonTitle" = "Setări";
-"tunnelsListCenteredAddTunnelButtonTitle" = "Adaugă un tunel";
-"tunnelsListSwipeDeleteButtonTitle" = "Ștergere";
-"tunnelsListSelectButtonTitle" = "Selectare";
-"tunnelsListSelectAllButtonTitle" = "Selectează tot";
-"tunnelsListDeleteButtonTitle" = "Ștergere";
-"tunnelsListSelectedTitle (%d)" = "%d selectat";
-
-// Tunnels list menu
-
-"addTunnelMenuHeader" = "Adaugă un nou tunel WireGuard";
-"addTunnelMenuImportFile" = "Creare din fișier sau arhivă";
-"addTunnelMenuQRCode" = "Creare din cod QR";
-"addTunnelMenuFromScratch" = "Creare de la zero";
 
 // Tunnels list alerts
 
@@ -33,35 +9,15 @@
 "alertImportedFromZipTitle (%d)" = "S-au creat %d tuneluri";
 "alertImportedFromZipMessage (%1$d of %2$d)" = "S-au creat %1$d din %2$d tuneluri din arhiva zip";
 
-"alertBadConfigImportTitle" = "Tunelul nu poate fi importat";
-"alertBadConfigImportMessage (%@)" = "Fișierul „%@” nu conține o configurație WireGuard validă";
-
-"deleteTunnelsConfirmationAlertButtonTitle" = "Ștergere";
-"deleteTunnelConfirmationAlertButtonMessage (%d)" = "Ștergi %d tunel?";
-"deleteTunnelsConfirmationAlertButtonMessage (%d)" = "Ștergi %d tunele?";
-
 // Tunnel detail and edit UI
-
-"newTunnelViewTitle" = "Configurație nouă";
-"editTunnelViewTitle" = "Editare configurație";
-
-"tunnelSectionTitleStatus" = "Stare";
 
 "tunnelStatusInactive" = "Inactiv";
 "tunnelStatusActivating" = "Se activează";
 "tunnelStatusActive" = "Activ";
 "tunnelStatusDeactivating" = "Se dezactivează";
-"tunnelStatusReasserting" = "Se reactivează";
 "tunnelStatusRestarting" = "Se repornește";
-"tunnelStatusWaiting" = "În așteptare";
 
-"macToggleStatusButtonActivate" = "Activare";
-"macToggleStatusButtonActivating" = "Se activează…";
 "macToggleStatusButtonDeactivate" = "Dezactivare";
-"macToggleStatusButtonDeactivating" = "Se dezactivează…";
-"macToggleStatusButtonReasserting" = "Se reactivează…";
-"macToggleStatusButtonRestarting" = "Se repornește…";
-"macToggleStatusButtonWaiting" = "În așteptare…";
 
 "tunnelSectionTitleInterface" = "Interfață";
 
@@ -87,52 +43,9 @@
 "tunnelPeerLastHandshakeTime" = "Ultimul acord de interogare";
 "tunnelPeerExcludePrivateIPs" = "Exclude IP-urile private";
 
-"tunnelSectionTitleOnDemand" = "Activare la cerere";
-
-"tunnelOnDemandCellular" = "Mobil";
-"tunnelOnDemandEthernet" = "Ethernet";
-"tunnelOnDemandWiFi" = "Wi-Fi";
-"tunnelOnDemandSSIDsKey" = "SSID-uri";
-
-"tunnelOnDemandAnySSID" = "Orice SSID";
-"tunnelOnDemandOnlyTheseSSIDs" = "Doar aceste SSID-uri";
-"tunnelOnDemandExceptTheseSSIDs" = "Cu excepția acestor SSID-uri";
-"tunnelOnDemandOnlySSID (%d)" = "Doar %d SSID";
-"tunnelOnDemandOnlySSIDs (%d)" = "Doar %d SSID-uri";
-"tunnelOnDemandExceptSSID (%d)" = "Cu excepția %d SSID";
-"tunnelOnDemandExceptSSIDs (%d)" = "Cu excepția %d SSID-uri";
-"tunnelOnDemandSSIDOptionDescriptionMac (%1$@: %2$@)" = "%1$@: %2$@";
-
-"tunnelOnDemandSSIDViewTitle" = "SSID-uri";
-"tunnelOnDemandSectionTitleSelectedSSIDs" = "SSID-uri";
-"tunnelOnDemandNoSSIDs" = "Niciun SSID";
-"tunnelOnDemandSectionTitleAddSSIDs" = "Adăugare SSID-uri";
-"tunnelOnDemandAddMessageAddConnectedSSID (%@)" = "Adăugare conectată: %@";
-"tunnelOnDemandAddMessageAddNewSSID" = "Adăugare nou";
-
-"tunnelOnDemandKey" = "La cerere";
-"tunnelOnDemandOptionOff" = "Oprit";
-"tunnelOnDemandOptionWiFiOnly" = "Doar Wi-Fi";
-"tunnelOnDemandOptionWiFiOrCellular" = "Wi-Fi sau mobil";
-"tunnelOnDemandOptionCellularOnly" = "Doar mobil";
-"tunnelOnDemandOptionWiFiOrEthernet" = "Wi-Fi sau ethernet";
-"tunnelOnDemandOptionEthernetOnly" = "Doar ethernet";
-
-"addPeerButtonTitle" = "Adăugare pereche";
-
 "deletePeerButtonTitle" = "Ștergere pereche";
-"deletePeerConfirmationAlertButtonTitle" = "Ștergere";
-"deletePeerConfirmationAlertMessage" = "Ștergi această pereche?";
 
-"deleteTunnelButtonTitle" = "Ștergere tunel";
-"deleteTunnelConfirmationAlertButtonTitle" = "Ștergere";
-"deleteTunnelConfirmationAlertMessage" = "Ștergi acest tunel?";
-
-"tunnelEditPlaceholderTextRequired" = "Necesar";
 "tunnelEditPlaceholderTextOptional" = "Opțional";
-"tunnelEditPlaceholderTextAutomatic" = "Automat";
-"tunnelEditPlaceholderTextStronglyRecommended" = "Ferm recomandat";
-"tunnelEditPlaceholderTextOff" = "Oprit";
 
 "tunnelPeerPersistentKeepaliveValue (%@)" = "la fiecare %@ secunde";
 "tunnelHandshakeTimestampNow" = "Acum";
@@ -155,11 +68,7 @@
 "tunnelPeerPresharedKeyEnabled" = "activat";
 
 // Error alerts while creating / editing a tunnel configuration
-/* Alert title for error in the interface data */
 
-"alertInvalidInterfaceTitle" = "Interfață invalidă";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidInterfaceMessageNameRequired" = "Este necesar numele interfeței";
 "alertInvalidInterfaceMessagePrivateKeyRequired" = "Este necesară cheia privată a interfeței";
 "alertInvalidInterfaceMessagePrivateKeyInvalid" = "Cheia privată a interfeței trebuie să fie o cheie de 32 de octeți în codificarea base64";
@@ -168,10 +77,6 @@
 "alertInvalidInterfaceMessageMTUInvalid" = "Valoarea MTU a interfeței trebuie să fie cuprinsă între 576 și 65535 sau să fie nespecificată";
 "alertInvalidInterfaceMessageDNSInvalid" = "Serverele DNS ale interfeței trebuie să fie o listă de adrese IP separate prin virgulă";
 
-/* Alert title for error in the peer data */
-"alertInvalidPeerTitle" = "Pereche invalidă";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidPeerMessagePublicKeyRequired" = "Este necesară cheia publică a perechii";
 "alertInvalidPeerMessagePublicKeyInvalid" = "Cheia publică a perechii trebuie să fie o cheie de 32 de octeți în codificarea base64";
 "alertInvalidPeerMessagePreSharedKeyInvalid" = "Cheia predistribuită a perechii trebuie să fie o cheie de 32 de octeți în codificarea base64";
@@ -180,46 +85,7 @@
 "alertInvalidPeerMessagePersistentKeepaliveInvalid" = "Mesajul keepalive persistent al perechii trebuie să fie între 0 și 65535 sau să fie nespecificat";
 "alertInvalidPeerMessagePublicKeyDuplicated" = "Două sau mai multe perechi nu pot avea aceeași cheie publică";
 
-// Scanning QR code UI
-
-"scanQRCodeViewTitle" = "Scanare cod QR";
-"scanQRCodeTipText" = "Sfat: generează cu `qrencode -t ansiutf8 < tunnel.conf`";
-
-// Scanning QR code alerts
-
-"alertScanQRCodeCameraUnsupportedTitle" = "Cameră video neacceptată";
-"alertScanQRCodeCameraUnsupportedMessage" = "Acest dispozitiv nu poate scana coduri QR";
-
-"alertScanQRCodeInvalidQRCodeTitle" = "Cod QR invalid";
-"alertScanQRCodeInvalidQRCodeMessage" = "Codul QR scanat nu este o configurație WireGuard validă";
-
-"alertScanQRCodeUnreadableQRCodeTitle" = "Cod invalid";
-"alertScanQRCodeUnreadableQRCodeMessage" = "Codul scanat nu a putut fi citit";
-
-"alertScanQRCodeNamePromptTitle" = "Denumește tunelul scanat";
-
-// Settings UI
-
-"settingsViewTitle" = "Setări";
-
-"settingsSectionTitleAbout" = "Despre";
-"settingsVersionKeyWireGuardForIOS" = "WireGuard pentru iOS";
-"settingsVersionKeyWireGuardGoBackend" = "Bibliotecă Go WireGuard";
-
-"settingsSectionTitleExportConfigurations" = "Exportare configurații";
-"settingsExportZipButtonTitle" = "Exportare arhivă zip";
-
-"settingsSectionTitleTunnelLog" = "Jurnal";
-"settingsViewLogButtonTitle" = "Vizualizare jurnal";
-
-// Log view
-
-"logViewTitle" = "Jurnal";
-
 // Log alerts
-
-"alertUnableToRemovePreviousLogTitle" = "Exportarea jurnalului a eșuat";
-"alertUnableToRemovePreviousLogMessage" = "Jurnalul preexistent nu a putut fi șters";
 
 "alertUnableToWriteLogTitle" = "Exportarea jurnalului a eșuat";
 "alertUnableToWriteLogMessage" = "Nu pot fi scrise jurnale în fișier";
@@ -248,15 +114,7 @@
 
 // Tunnel management error alerts
 
-"alertTunnelActivationFailureTitle" = "Activare eșuată";
-"alertTunnelActivationFailureMessage" = "Tunelul nu a putut fi activat. Asigură-te că dispui de conexiune la internet.";
 "alertTunnelActivationSavedConfigFailureMessage" = "Informațiile despre tunel nu au putut fi obținute din configurația salvată.";
-"alertTunnelActivationBackendFailureMessage" = "Biblioteca Go nu poate fi pornită.";
-"alertTunnelActivationFileDescriptorFailureMessage" = "Nu se poate determina descriptorul fișierului dispozitivului TUN.";
-"alertTunnelActivationSetNetworkSettingsMessage" = "Nu se pot aplica setările de rețea la elementul de tunel.";
-
-"alertTunnelDNSFailureTitle" = "Eroare de rezolvare DNS";
-"alertTunnelDNSFailureMessage" = "Unul sau mai multe puncte finale nu au putut fi rezolvate.";
 
 "alertTunnelNameEmptyTitle" = "Nu este furnizat niciun nume";
 "alertTunnelNameEmptyMessage" = "Nu se poate crea un tunel fără nume";
@@ -280,14 +138,6 @@
  one of the alertSystemErrorMessage* listed further down */
 "alertTunnelActivationSystemErrorTitle" = "Activare eșuată";
 "alertTunnelActivationSystemErrorMessage (%@)" = "Tunelul nu a putut fi activat. %@";
-
-/* alertSystemErrorMessage* messages */
-"alertSystemErrorMessageTunnelConfigurationInvalid" = "Configurația este invalidă.";
-"alertSystemErrorMessageTunnelConfigurationDisabled" = "Configurația este dezactivată.";
-"alertSystemErrorMessageTunnelConnectionFailed" = "Conexiunea a eșuat.";
-"alertSystemErrorMessageTunnelConfigurationStale" = "Configurația este perimată.";
-"alertSystemErrorMessageTunnelConfigurationReadWriteFailed" = "Citirea sau scrierea configurației a eșuat.";
-"alertSystemErrorMessageTunnelConfigurationUnknown" = "Eroare necunoscută de sistem.";
 
 // Mac status bar menu / pulldown menu / main menu
 
@@ -352,8 +202,6 @@
 // Mac detail/edit view fields
 
 "macFieldKey (%@)" = "%@:";
-"macFieldOnDemand" = "La cerere:";
-"macFieldOnDemandSSIDs" = "SSID-uri:";
 
 // Mac status display
 
@@ -393,26 +241,19 @@
 
 // Mac about dialog
 
-"macAppVersion (%@)" = "Versiunea aplicației: %@";
 "macGoBackendVersion (%@)" = "Versiunea bibliotecii Go: %@";
 
 // Privacy
 
 "macExportPrivateData" = "exportare chei private de tunel";
 "macViewPrivateData" = "vizualizare chei private de tunel";
-"iosExportPrivateData" = "Autentifică-te pentru a exporta cheile private de tunel.";
-"iosViewPrivateData" = "Autentifică-te pentru a vizualiza cheile private de tunel.";
 
 // Mac alert
 
 "macConfirmAndQuitAlertMessage" = "Dorești să închizi managerul de tuneluri sau să ieși complet din Warren?";
 "macConfirmAndQuitAlertInfo" = "Dacă închizi managerul de tuneluri, Warren va fi în continuare disponibil din pictograma barei de meniu.";
-"macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Dacă închizi managerul de tuneluri, Warren va fi în continuare disponibil din pictograma barei de meniu.\n\nReține că dacă ieși complet din Warren, tunelul activ în prezent („%@”) va rămâne activ până îl dezactivezi din această aplicație sau prin intermediul panoului Rețea din preferințele de sistem.";
 "macConfirmAndQuitAlertQuitWireGuard" = "Ieși din Warren";
 "macConfirmAndQuitAlertCloseWindow" = "Închide managerul de tuneluri";
-
-"macAppExitingWithActiveTunnelMessage" = "Warren iese cu un tunel activ";
-"macAppExitingWithActiveTunnelInfo" = "Tunelul va rămâne activ după ieșire. Îl poți dezactiva prin redeschiderea acestei aplicații sau prin intermediul panoului Rețea din preferințele de sistem.";
 
 // Mac tooltip
 
@@ -426,19 +267,6 @@
 "macLogButtonTitleClose" = "Închidere";
 "macLogButtonTitleSave" = "Salvare…";
 
-// Mac unusable tunnel view
-
-"macUnusableTunnelMessage" = "Configurația pentru acest tunel nu poate fi găsită în portchei.";
-"macUnusableTunnelInfo" = "În cazul în care acest tunel a fost creat de către un alt utilizator, doar respectivul utilizator poate vizualiza, edita sau activa acest tunel.";
-"macUnusableTunnelButtonTitleDeleteTunnel" = "Ștergere tunel";
-
-// Mac App Store updating alert
-
-"macAppStoreUpdatingAlertMessage" = "App Store dorește să actualizeze Warren";
-"macAppStoreUpdatingAlertInfoWithOnDemand (%@)" = "Oprește opțiunea „la cerere” pentru tunelul „%@”. Dezactiveaz-o, apoi continuă cu actualizarea în App Store.";
-"macAppStoreUpdatingAlertInfoWithoutOnDemand (%@)" = "Dezactivează tunelul „%@”, iar apoi continuă cu actualizarea în App Store.";
-
 // Donation
 
-"donateLink" = "♥ Donează pentru proiectul WireGuard";
 "macTunnelsMenuTitle" = "Tunnels";

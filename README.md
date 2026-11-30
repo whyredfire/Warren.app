@@ -12,7 +12,7 @@ its AllowedIPs cover, except for what a tunnel higher in the list covers, howeve
 tunnel's AllowedIPs are. So a tunnel with `0.0.0.0/0` at the top takes all the traffic, and the next
 tunnels take over their IPs when it stops. Its DNS servers come first too, and where tunnels' split DNS
 has a domain in common, the higher tunnel answers for it. New tunnels go to the bottom
-of the list; drag them, or use the arrows below it, to reorder.
+of the list; use the arrows below it to reorder.
 
 ## Install
 

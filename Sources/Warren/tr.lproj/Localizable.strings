@@ -1,29 +1,5 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
-// Generic alert action names
-
-
-"actionOK" = "TAMAM";
-"actionCancel" = "İptal";
-"actionSave" = "Kaydet";
-
-// Tunnels list UI
-
-"tunnelsListTitle" = "Warren";
-"tunnelsListSettingsButtonTitle" = "Ayarlar";
-"tunnelsListCenteredAddTunnelButtonTitle" = "Tünel ekle";
-"tunnelsListSwipeDeleteButtonTitle" = "Sil";
-"tunnelsListSelectButtonTitle" = "Seç";
-"tunnelsListSelectAllButtonTitle" = "Tümünü Seç";
-"tunnelsListDeleteButtonTitle" = "Sil";
-"tunnelsListSelectedTitle (%d)" = "%d seçildi";
-
-// Tunnels list menu
-
-"addTunnelMenuHeader" = "Yeni bir WireGuard tüneli ekle";
-"addTunnelMenuImportFile" = "Dosya veya arşivden ekle";
-"addTunnelMenuQRCode" = "QR kodundan ekle";
-"addTunnelMenuFromScratch" = "Sıfırdan oluştur";
 
 // Tunnels list alerts
 
@@ -33,35 +9,15 @@
 "alertImportedFromZipTitle (%d)" = "%d tünel oluşturuldu";
 "alertImportedFromZipMessage (%1$d of %2$d)" = "Zip arşivinden %1$d/%2$d tünel oluşturuldu";
 
-"alertBadConfigImportTitle" = "Tünel içeri aktarılamıyor";
-"alertBadConfigImportMessage (%@)" = "‘%@’ dosyası geçerli bir WireGuard konfigürasyonu içermiyor";
-
-"deleteTunnelsConfirmationAlertButtonTitle" = "Sil";
-"deleteTunnelConfirmationAlertButtonMessage (%d)" = "%d tüneli silinsin mi?";
-"deleteTunnelsConfirmationAlertButtonMessage (%d)" = "%d tünelleri silinsin mi?";
-
 // Tunnel detail and edit UI
-
-"newTunnelViewTitle" = "Yeni konfigürasyon";
-"editTunnelViewTitle" = "Konfigürasyonu düzenle";
-
-"tunnelSectionTitleStatus" = "Durum";
 
 "tunnelStatusInactive" = "Aktif değil";
 "tunnelStatusActivating" = "Etkinleştiriliyor";
 "tunnelStatusActive" = "Etkin";
 "tunnelStatusDeactivating" = "Devre dışı bırakılıyor";
-"tunnelStatusReasserting" = "Yeniden etkinleştiriliyor";
 "tunnelStatusRestarting" = "Yeniden başlatılıyor";
-"tunnelStatusWaiting" = "Bekleniyor";
 
-"macToggleStatusButtonActivate" = "Etkinleştir";
-"macToggleStatusButtonActivating" = "Etkinleştiriliyor…";
 "macToggleStatusButtonDeactivate" = "Devre dışı bırak";
-"macToggleStatusButtonDeactivating" = "Devre dışı bırakılıyor…";
-"macToggleStatusButtonReasserting" = "Yeniden etkinleştiriliyor…";
-"macToggleStatusButtonRestarting" = "Yeniden başlatılıyor…";
-"macToggleStatusButtonWaiting" = "Bekleniyor…";
 
 "tunnelSectionTitleInterface" = "Arayüz";
 
@@ -87,52 +43,9 @@
 "tunnelPeerLastHandshakeTime" = "En son el sıkışma";
 "tunnelPeerExcludePrivateIPs" = "Özel IP’leri hariç tut";
 
-"tunnelSectionTitleOnDemand" = "İsteğe Bağlı Etkinleştirme";
-
-"tunnelOnDemandCellular" = "Hücresel";
-"tunnelOnDemandEthernet" = "Ethernet";
-"tunnelOnDemandWiFi" = "Wi-Fi";
-"tunnelOnDemandSSIDsKey" = "SSID’ler";
-
-"tunnelOnDemandAnySSID" = "Herhangi bir SSID";
-"tunnelOnDemandOnlyTheseSSIDs" = "Yalnızca bu SSID’ler";
-"tunnelOnDemandExceptTheseSSIDs" = "Bu SSID’ler dışında";
-"tunnelOnDemandOnlySSID (%d)" = "Sadece %d SSID";
-"tunnelOnDemandOnlySSIDs (%d)" = "Sadece %d SSID’ler";
-"tunnelOnDemandExceptSSID (%d)" = "%d SSID hariç";
-"tunnelOnDemandExceptSSIDs (%d)" = "%d SSID’leri hariç";
-"tunnelOnDemandSSIDOptionDescriptionMac (%1$@: %2$@)" = "%1$@: %2$@";
-
-"tunnelOnDemandSSIDViewTitle" = "SSID’ler";
-"tunnelOnDemandSectionTitleSelectedSSIDs" = "SSID’ler";
-"tunnelOnDemandNoSSIDs" = "SSID yok";
-"tunnelOnDemandSectionTitleAddSSIDs" = "SSID’ler ekleyin";
-"tunnelOnDemandAddMessageAddConnectedSSID (%@)" = "Bağlanılanı ekle: %@";
-"tunnelOnDemandAddMessageAddNewSSID" = "Yeni ekle";
-
-"tunnelOnDemandKey" = "Talep üzerine";
-"tunnelOnDemandOptionOff" = "Kapalı";
-"tunnelOnDemandOptionWiFiOnly" = "Sadece Wi-Fi";
-"tunnelOnDemandOptionWiFiOrCellular" = "Wi-Fi veya hücresel";
-"tunnelOnDemandOptionCellularOnly" = "Sadece hücresel";
-"tunnelOnDemandOptionWiFiOrEthernet" = "Wi-Fi veya ethernet";
-"tunnelOnDemandOptionEthernetOnly" = "Sadece ethernet";
-
-"addPeerButtonTitle" = "Eş ekle";
-
 "deletePeerButtonTitle" = "Eşi sil";
-"deletePeerConfirmationAlertButtonTitle" = "Sil";
-"deletePeerConfirmationAlertMessage" = "Bu eş silinsin mi?";
 
-"deleteTunnelButtonTitle" = "Tüneli sil";
-"deleteTunnelConfirmationAlertButtonTitle" = "Sil";
-"deleteTunnelConfirmationAlertMessage" = "Bu tünel silinsin mi?";
-
-"tunnelEditPlaceholderTextRequired" = "Gerekli";
 "tunnelEditPlaceholderTextOptional" = "İsteğe bağlı";
-"tunnelEditPlaceholderTextAutomatic" = "Otomatik";
-"tunnelEditPlaceholderTextStronglyRecommended" = "Kesinlikle önerilir";
-"tunnelEditPlaceholderTextOff" = "Kapalı";
 
 "tunnelPeerPersistentKeepaliveValue (%@)" = "her %@ saniyede";
 "tunnelHandshakeTimestampNow" = "Şimdi";
@@ -155,11 +68,7 @@
 "tunnelPeerPresharedKeyEnabled" = "etkinleştirildi";
 
 // Error alerts while creating / editing a tunnel configuration
-/* Alert title for error in the interface data */
 
-"alertInvalidInterfaceTitle" = "Geçersiz arayüz";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidInterfaceMessageNameRequired" = "Arayüz ismi gerekli";
 "alertInvalidInterfaceMessagePrivateKeyRequired" = "Arayüz’ün özel anahtarı gerekli";
 "alertInvalidInterfaceMessagePrivateKeyInvalid" = "Arayüz’ün özel anahtarı base64 kodlamalı bir 32-byte anahtar olmalı";
@@ -168,10 +77,6 @@
 "alertInvalidInterfaceMessageMTUInvalid" = "Arayüzün MTU’su 576 ile 65535 arasında veya belirtilmemiş olmalıdır";
 "alertInvalidInterfaceMessageDNSInvalid" = "Arayüzün DNS sunucuları, virgülle ayrılmış IP adreslerinin bir listesi olmalıdır";
 
-/* Alert title for error in the peer data */
-"alertInvalidPeerTitle" = "Geçersiz eş";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidPeerMessagePublicKeyRequired" = "Eşin genel anahtarı gerekli";
 "alertInvalidPeerMessagePublicKeyInvalid" = "Eşin genel anahtarı, base64 ile kodlanmış 32 baytlık bir anahtar olmalıdır";
 "alertInvalidPeerMessagePreSharedKeyInvalid" = "Eşlerin önceden paylaşılan anahtarı, base64 ile kodlanmış 32 baytlık bir anahtar olmalıdır";
@@ -180,46 +85,7 @@
 "alertInvalidPeerMessagePersistentKeepaliveInvalid" = "Eşin sürekli canlı tutulması 0 ile 65535 arasında veya belirtilmemiş olmalıdır";
 "alertInvalidPeerMessagePublicKeyDuplicated" = "İki veya daha fazla eş aynı ortak anahtara sahip olamaz";
 
-// Scanning QR code UI
-
-"scanQRCodeViewTitle" = "QR kodu tara";
-"scanQRCodeTipText" = "İpucu: `qrencode -t ansiutf8 < tunnel.conf` ile oluşturun";
-
-// Scanning QR code alerts
-
-"alertScanQRCodeCameraUnsupportedTitle" = "Kamera Desteklenmiyor";
-"alertScanQRCodeCameraUnsupportedMessage" = "Bu cihaz QR kodlarını tarayamaz";
-
-"alertScanQRCodeInvalidQRCodeTitle" = "Geçersiz QR Kodu";
-"alertScanQRCodeInvalidQRCodeMessage" = "Taranan QR kodu geçerli bir WireGuard yapılandırması değil";
-
-"alertScanQRCodeUnreadableQRCodeTitle" = "Geçersiz Kod";
-"alertScanQRCodeUnreadableQRCodeMessage" = "Taranan kod okunamadı";
-
-"alertScanQRCodeNamePromptTitle" = "Lütfen taranan tünele bir isim verin";
-
-// Settings UI
-
-"settingsViewTitle" = "Ayarlar";
-
-"settingsSectionTitleAbout" = "Hakkında";
-"settingsVersionKeyWireGuardForIOS" = "iOS için WireGuard";
-"settingsVersionKeyWireGuardGoBackend" = "WireGuard Go Backend";
-
-"settingsSectionTitleExportConfigurations" = "Yapılandırmaları dışa aktar";
-"settingsExportZipButtonTitle" = "Zip arşivini dışa aktar";
-
-"settingsSectionTitleTunnelLog" = "Günlük";
-"settingsViewLogButtonTitle" = "Günlüğü görüntüle";
-
-// Log view
-
-"logViewTitle" = "Günlük";
-
 // Log alerts
-
-"alertUnableToRemovePreviousLogTitle" = "Günlük dışa aktarılamadı";
-"alertUnableToRemovePreviousLogMessage" = "Önceden var olan günlük temizlenemedi";
 
 "alertUnableToWriteLogTitle" = "Günlük dışa aktarılamadı";
 "alertUnableToWriteLogMessage" = "Günlükler dosyaya yazılamıyor";
@@ -248,15 +114,7 @@
 
 // Tunnel management error alerts
 
-"alertTunnelActivationFailureTitle" = "Aktivasyon hatası";
-"alertTunnelActivationFailureMessage" = "Tünel etkinleştirilemedi. Lütfen internete bağlı olduğunuzdan emin olun.";
 "alertTunnelActivationSavedConfigFailureMessage" = "Kaydedilen yapılandırmadan tünel bilgileri alınamıyor.";
-"alertTunnelActivationBackendFailureMessage" = "Go Backend kitaplığı açılamıyor.";
-"alertTunnelActivationFileDescriptorFailureMessage" = "TUN cihaz dosyası tanımlayıcısı belirlenemiyor.";
-"alertTunnelActivationSetNetworkSettingsMessage" = "Tünel nesnesine ağ ayarları uygulanamıyor.";
-
-"alertTunnelDNSFailureTitle" = "DNS çözümleme hatası";
-"alertTunnelDNSFailureMessage" = "Bir veya daha fazla uç nokta alanı çözülemedi.";
 
 "alertTunnelNameEmptyTitle" = "İsim sağlanmadı";
 "alertTunnelNameEmptyMessage" = "Boş bir isimle tünel oluşturulamaz";
@@ -280,14 +138,6 @@
  one of the alertSystemErrorMessage* listed further down */
 "alertTunnelActivationSystemErrorTitle" = "Aktivasyon hatası";
 "alertTunnelActivationSystemErrorMessage (%@)" = "Tünel etkinleştirilemedi. %@";
-
-/* alertSystemErrorMessage* messages */
-"alertSystemErrorMessageTunnelConfigurationInvalid" = "Yapılandırma geçersiz.";
-"alertSystemErrorMessageTunnelConfigurationDisabled" = "Yapılandırma devre dışı bırakıldı.";
-"alertSystemErrorMessageTunnelConnectionFailed" = "Bağlantı başarısız oldu.";
-"alertSystemErrorMessageTunnelConfigurationStale" = "Yapılandırma eski.";
-"alertSystemErrorMessageTunnelConfigurationReadWriteFailed" = "Yapılandırmanın okunması veya yazılması başarısız oldu.";
-"alertSystemErrorMessageTunnelConfigurationUnknown" = "Bilinmeyen sistem hatası.";
 
 // Mac status bar menu / pulldown menu / main menu
 
@@ -352,8 +202,6 @@
 // Mac detail/edit view fields
 
 "macFieldKey (%@)" = "%@:";
-"macFieldOnDemand" = "Talep üzerine:";
-"macFieldOnDemandSSIDs" = "SSID’ler:";
 
 // Mac status display
 
@@ -393,26 +241,19 @@
 
 // Mac about dialog
 
-"macAppVersion (%@)" = "Uygulama sürümü: %@";
 "macGoBackendVersion (%@)" = "Go backend sürümü: %@";
 
 // Privacy
 
 "macExportPrivateData" = "tünel özel anahtarlarını dışa aktar";
 "macViewPrivateData" = "tünel özel anahtarlarını görüntüle";
-"iosExportPrivateData" = "Tünel özel anahtarlarını dışa aktarmak için kimlik doğrulaması yapın.";
-"iosViewPrivateData" = "Tünel özel anahtarlarını görüntülemek için kimlik doğrulaması yapın.";
 
 // Mac alert
 
 "macConfirmAndQuitAlertMessage" = "Tünel yöneticisini kapatmak mı yoksa Warren’dan tamamen çıkmak mı istiyorsunuz?";
 "macConfirmAndQuitAlertInfo" = "Tünel yöneticisini kapatırsanız, Warren menü çubuğu simgesinden kullanılmaya devam edecektir.";
-"macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Tünel yöneticisini kapatırsanız, Warren menü çubuğu simgesinden kullanılmaya devam edecektir.\n\nWarren’dan tamamen çıkarsanız, o anda aktif olan tünelin ('%@') siz bu uygulamadan veya Sistem Tercihlerindeki Ağ paneli aracılığıyla devre dışı bırakana kadar hâlâ etkin kalacağını unutmayın.";
 "macConfirmAndQuitAlertQuitWireGuard" = "Warren’dan Çık";
 "macConfirmAndQuitAlertCloseWindow" = "Tünel Yöneticisini Kapat";
-
-"macAppExitingWithActiveTunnelMessage" = "Warren aktif bir tünelle çıkıyor";
-"macAppExitingWithActiveTunnelInfo" = "Tünel, çıktıktan sonra aktif kalacaktır. Bu uygulamayı yeniden açarak veya Sistem Tercihlerindeki Ağ panelinden devre dışı bırakabilirsiniz.";
 
 // Mac tooltip
 
@@ -426,19 +267,6 @@
 "macLogButtonTitleClose" = "Kapat";
 "macLogButtonTitleSave" = "Kaydet…";
 
-// Mac unusable tunnel view
-
-"macUnusableTunnelMessage" = "Bu tünelin yapılandırması anahtar zincirinde bulunamıyor.";
-"macUnusableTunnelInfo" = "Bu tünelin başka bir kullanıcı tarafından oluşturulması durumunda, yalnızca bu kullanıcı bu tüneli görüntüleyebilir, düzenleyebilir veya etkinleştirebilir.";
-"macUnusableTunnelButtonTitleDeleteTunnel" = "Tüneli sil";
-
-// Mac App Store updating alert
-
-"macAppStoreUpdatingAlertMessage" = "App Store, Warren’ı güncellemek istiyor";
-"macAppStoreUpdatingAlertInfoWithOnDemand (%@)" = "Lütfen ‘%@’ tüneli için isteğe bağlı’yı kapatın, devre dışı bırakın ve ardından App Store’da güncellemeye devam edin.";
-"macAppStoreUpdatingAlertInfoWithoutOnDemand (%@)" = "Lütfen ‘%@’ tünelini devre dışı bırakın ve ardından App Store’da güncellemeye devam edin.";
-
 // Donation
 
-"donateLink" = "♥ WireGuard Projesine Bağış Yapın";
 "macTunnelsMenuTitle" = "Tunnels";

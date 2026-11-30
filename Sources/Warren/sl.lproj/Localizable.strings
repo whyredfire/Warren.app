@@ -1,29 +1,5 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
-// Generic alert action names
-
-
-"actionOK" = "V redu";
-"actionCancel" = "Prekliči";
-"actionSave" = "Shrani";
-
-// Tunnels list UI
-
-"tunnelsListTitle" = "Warren";
-"tunnelsListSettingsButtonTitle" = "Nastavitve";
-"tunnelsListCenteredAddTunnelButtonTitle" = "Dodaj tunel";
-"tunnelsListSwipeDeleteButtonTitle" = "Izbriši";
-"tunnelsListSelectButtonTitle" = "Izberi";
-"tunnelsListSelectAllButtonTitle" = "Izberi vse";
-"tunnelsListDeleteButtonTitle" = "Izbriši";
-"tunnelsListSelectedTitle (%d)" = "Izbranih: %d";
-
-// Tunnels list menu
-
-"addTunnelMenuHeader" = "Dodaj nov tunel WireGuard";
-"addTunnelMenuImportFile" = "Uvozi iz datoteke ali arhiva";
-"addTunnelMenuQRCode" = "Skeniraj kodo QR";
-"addTunnelMenuFromScratch" = "Ustvari na novo";
 
 // Tunnels list alerts
 
@@ -33,35 +9,15 @@
 "alertImportedFromZipTitle (%d)" = "Ustvarjenih tunelov: %d";
 "alertImportedFromZipMessage (%1$d of %2$d)" = "Ustvarjenih tunelov iz arhiva zip: %1$d od %2$d";
 
-"alertBadConfigImportTitle" = "Tunela ni mogoče uvoziti";
-"alertBadConfigImportMessage (%@)" = "Datoteka \"%@\" ne vsebuje veljavne konfiguracije WireGuard";
-
-"deleteTunnelsConfirmationAlertButtonTitle" = "Izbriši";
-"deleteTunnelConfirmationAlertButtonMessage (%d)" = "Izbrišem %d tunel?";
-"deleteTunnelsConfirmationAlertButtonMessage (%d)" = "Izbrišem izbrane tunele?";
-
 // Tunnel detail and edit UI
-
-"newTunnelViewTitle" = "Nova konfiguracija";
-"editTunnelViewTitle" = "Uredi konfiguracijo";
-
-"tunnelSectionTitleStatus" = "Preklopi status";
 
 "tunnelStatusInactive" = "Neaktivno";
 "tunnelStatusActivating" = "Se aktivira";
 "tunnelStatusActive" = "Aktivno";
 "tunnelStatusDeactivating" = "Se deaktivira";
-"tunnelStatusReasserting" = "Se reaktivira";
 "tunnelStatusRestarting" = "Se ponovno zaganja";
-"tunnelStatusWaiting" = "Čaka";
 
-"macToggleStatusButtonActivate" = "Aktviraj";
-"macToggleStatusButtonActivating" = "Aktiviram …";
 "macToggleStatusButtonDeactivate" = "Deaktiviraj";
-"macToggleStatusButtonDeactivating" = "Deaktiviram …";
-"macToggleStatusButtonReasserting" = "Reaktiviram …";
-"macToggleStatusButtonRestarting" = "Ponovno zaganjam …";
-"macToggleStatusButtonWaiting" = "Čakam …";
 
 "tunnelSectionTitleInterface" = "Vmesnik";
 
@@ -87,52 +43,9 @@
 "tunnelPeerLastHandshakeTime" = "Zadnje rokovanje";
 "tunnelPeerExcludePrivateIPs" = "Izključi zasebne IP-je";
 
-"tunnelSectionTitleOnDemand" = "Aktivacija na zahtevo";
-
-"tunnelOnDemandCellular" = "Mobilni podatki";
-"tunnelOnDemandEthernet" = "Ethernet";
-"tunnelOnDemandWiFi" = "Wi-Fi";
-"tunnelOnDemandSSIDsKey" = "SSID-ji";
-
-"tunnelOnDemandAnySSID" = "Katerikoli SSID";
-"tunnelOnDemandOnlyTheseSSIDs" = "Samo ti SSID-ji";
-"tunnelOnDemandExceptTheseSSIDs" = "Razen teh SSID-jev";
-"tunnelOnDemandOnlySSID (%d)" = "Samo %d SSID";
-"tunnelOnDemandOnlySSIDs (%d)" = "Samo SSID-jev: %d";
-"tunnelOnDemandExceptSSID (%d)" = "Razen %d SSID";
-"tunnelOnDemandExceptSSIDs (%d)" = "Razen SSID-jev: %d";
-"tunnelOnDemandSSIDOptionDescriptionMac (%1$@: %2$@)" = "%1$@: %2$@";
-
-"tunnelOnDemandSSIDViewTitle" = "SSID-ji";
-"tunnelOnDemandSectionTitleSelectedSSIDs" = "SSID-ji";
-"tunnelOnDemandNoSSIDs" = "Brez SSID-jev";
-"tunnelOnDemandSectionTitleAddSSIDs" = "Dodaj SSID-je";
-"tunnelOnDemandAddMessageAddConnectedSSID (%@)" = "Dodaj povezane: %@";
-"tunnelOnDemandAddMessageAddNewSSID" = "Dodaj nov";
-
-"tunnelOnDemandKey" = "Na zahtevo";
-"tunnelOnDemandOptionOff" = "Izklopljeno";
-"tunnelOnDemandOptionWiFiOnly" = "Samo Wi-Fi";
-"tunnelOnDemandOptionWiFiOrCellular" = "Wi-Fi ali mobilni podatki";
-"tunnelOnDemandOptionCellularOnly" = "Samo mobilni podatki";
-"tunnelOnDemandOptionWiFiOrEthernet" = "Wi-Fi ali Ethernet";
-"tunnelOnDemandOptionEthernetOnly" = "Samo Ethernet";
-
-"addPeerButtonTitle" = "Dodaj vrstnika";
-
 "deletePeerButtonTitle" = "Izbriši vrstnika";
-"deletePeerConfirmationAlertButtonTitle" = "Izbriši";
-"deletePeerConfirmationAlertMessage" = "Izbrišem tega vrstnika?";
 
-"deleteTunnelButtonTitle" = "Izbriši tunel";
-"deleteTunnelConfirmationAlertButtonTitle" = "Izbriši";
-"deleteTunnelConfirmationAlertMessage" = "Izbrišem za tunel?";
-
-"tunnelEditPlaceholderTextRequired" = "Zahtevano";
 "tunnelEditPlaceholderTextOptional" = "Izbirno";
-"tunnelEditPlaceholderTextAutomatic" = "Samodejno";
-"tunnelEditPlaceholderTextStronglyRecommended" = "Toplo priporočeno";
-"tunnelEditPlaceholderTextOff" = "Izklopljeno";
 
 "tunnelPeerPersistentKeepaliveValue (%@)" = "v %@-sekundnih intervalih";
 "tunnelHandshakeTimestampNow" = "Zdaj";
@@ -155,11 +68,7 @@
 "tunnelPeerPresharedKeyEnabled" = "omogočen";
 
 // Error alerts while creating / editing a tunnel configuration
-/* Alert title for error in the interface data */
 
-"alertInvalidInterfaceTitle" = "Neveljaven vmesnik";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidInterfaceMessageNameRequired" = "Ime vmesnika je obvezno";
 "alertInvalidInterfaceMessagePrivateKeyRequired" = "Zasebni ključ vmesnika je obvezen";
 "alertInvalidInterfaceMessagePrivateKeyInvalid" = "Zasebni ključ vmesnika mora biti 32-bajtni ključ v zapisu Base64";
@@ -168,10 +77,6 @@
 "alertInvalidInterfaceMessageMTUInvalid" = "Največja transportna enota (MTU) vmesnika mora biti med 576 in 65535, ali nedoločena";
 "alertInvalidInterfaceMessageDNSInvalid" = "Strežniki DNS za vmesnik morajo biti v seznamu, kjer so naslovi IP ločeni z vejico";
 
-/* Alert title for error in the peer data */
-"alertInvalidPeerTitle" = "Neveljaven vrstnik";
-
-/* Any one of the following alert messages can go with the above title */
 "alertInvalidPeerMessagePublicKeyRequired" = "Javni ključ vrstnika je obvezen";
 "alertInvalidPeerMessagePublicKeyInvalid" = "Vrstnikov javni ključ mora biti 32-bajtni ključ v zapisu Base64";
 "alertInvalidPeerMessagePreSharedKeyInvalid" = "Vrstnikov ključ v skupni rabi mora biti 32-bajtni ključ v zapisu Base64";
@@ -180,46 +85,7 @@
 "alertInvalidPeerMessagePersistentKeepaliveInvalid" = "Trajno ohranjanje povezave vrstnika mora biti med 0 in 65535, ali nedoločeno";
 "alertInvalidPeerMessagePublicKeyDuplicated" = "Dva ali več vrstnikov ne more imeti enakega javnega ključa";
 
-// Scanning QR code UI
-
-"scanQRCodeViewTitle" = "Skeniraj kodo QR";
-"scanQRCodeTipText" = "Namig: generirajte z `qrencode -t ansiutf8 tunnel.conf`";
-
-// Scanning QR code alerts
-
-"alertScanQRCodeCameraUnsupportedTitle" = "Fotoaparat ni podprt";
-"alertScanQRCodeCameraUnsupportedMessage" = "Ta naprava ne more skenirati kod QR";
-
-"alertScanQRCodeInvalidQRCodeTitle" = "Neveljavna koda QR";
-"alertScanQRCodeInvalidQRCodeMessage" = "Skenirana koda QR ni veljavna konfiguracija WireGuard";
-
-"alertScanQRCodeUnreadableQRCodeTitle" = "Neveljavna koda";
-"alertScanQRCodeUnreadableQRCodeMessage" = "Skenirane kode ni bilo mogoče prebrati";
-
-"alertScanQRCodeNamePromptTitle" = "Poimenujte skeniran tunel";
-
-// Settings UI
-
-"settingsViewTitle" = "Nastavitve";
-
-"settingsSectionTitleAbout" = "O programu";
-"settingsVersionKeyWireGuardForIOS" = "WireGuard za iOS";
-"settingsVersionKeyWireGuardGoBackend" = "Verzija wireguard-go";
-
-"settingsSectionTitleExportConfigurations" = "Izvozi konfiguracije";
-"settingsExportZipButtonTitle" = "Izvoz arhiva zip";
-
-"settingsSectionTitleTunnelLog" = "Dnevnik";
-"settingsViewLogButtonTitle" = "Prikaži dnevnik";
-
-// Log view
-
-"logViewTitle" = "Dnevnik";
-
 // Log alerts
-
-"alertUnableToRemovePreviousLogTitle" = "Izvažanje dnevnika ni uspelo";
-"alertUnableToRemovePreviousLogMessage" = "Prešnjega dnevnika ni bilo mogoče izbrisati";
 
 "alertUnableToWriteLogTitle" = "Izvažanje dnevnika ni uspelo";
 "alertUnableToWriteLogMessage" = "Ne morem zapisati dnevnikov v datoteko";
@@ -248,15 +114,7 @@
 
 // Tunnel management error alerts
 
-"alertTunnelActivationFailureTitle" = "Napaka pri aktivaciji";
-"alertTunnelActivationFailureMessage" = "Tunela ni bilo mogoče aktivirati. Zagotovite, da imate vzpostavljeno spletno povezavo.";
 "alertTunnelActivationSavedConfigFailureMessage" = "Informacije o tunelu ni bilo mogoče pridobiti iz shranjene konfiguracije.";
-"alertTunnelActivationBackendFailureMessage" = "Zaledne knjižnice Go ni bilo mogoče vključiti.";
-"alertTunnelActivationFileDescriptorFailureMessage" = "Deskriptorja datoteke naprave TUN ni mogoče določiti.";
-"alertTunnelActivationSetNetworkSettingsMessage" = "Objektu tunela ni mogoče nastaviti omrežnih nastavitev.";
-
-"alertTunnelDNSFailureTitle" = "Napaka pri razrešitvi DNS";
-"alertTunnelDNSFailureMessage" = "Eno ali več domen končnih točk ni bilo mogoče razrešiti.";
 
 "alertTunnelNameEmptyTitle" = "Ime ni bilo podano";
 "alertTunnelNameEmptyMessage" = "Ne morem ustvariti tunela s praznim imenom";
@@ -280,14 +138,6 @@
  one of the alertSystemErrorMessage* listed further down */
 "alertTunnelActivationSystemErrorTitle" = "Napaka pri aktivaciji";
 "alertTunnelActivationSystemErrorMessage (%@)" = "Tunel ni bilo mogoče aktivirati. %@";
-
-/* alertSystemErrorMessage* messages */
-"alertSystemErrorMessageTunnelConfigurationInvalid" = "Konfiguracija ni veljavna.";
-"alertSystemErrorMessageTunnelConfigurationDisabled" = "Konfiguracija je onemogočena.";
-"alertSystemErrorMessageTunnelConnectionFailed" = "Povezava ni uspela.";
-"alertSystemErrorMessageTunnelConfigurationStale" = "Konfiguracije je zastarala.";
-"alertSystemErrorMessageTunnelConfigurationReadWriteFailed" = "Branje ali pisanje konfiguracije ni uspelo.";
-"alertSystemErrorMessageTunnelConfigurationUnknown" = "Neznana sistemska napaka.";
 
 // Mac status bar menu / pulldown menu / main menu
 
@@ -352,8 +202,6 @@
 // Mac detail/edit view fields
 
 "macFieldKey (%@)" = "%@:";
-"macFieldOnDemand" = "Na zahtevo:";
-"macFieldOnDemandSSIDs" = "SSID-ji:";
 
 // Mac status display
 
@@ -393,26 +241,19 @@
 
 // Mac about dialog
 
-"macAppVersion (%@)" = "Verzija aplikacije: %@";
 "macGoBackendVersion (%@)" = "Verzija wireguard-go: %@";
 
 // Privacy
 
 "macExportPrivateData" = "izvozi zasebne ključe tunela";
 "macViewPrivateData" = "prikaži zasebne ključe tunela";
-"iosExportPrivateData" = "Za izvoz zasebnih ključev tunelov se prijavite.";
-"iosViewPrivateData" = "Za ogled zasebnih ključev tunelov se prijavite.";
 
 // Mac alert
 
 "macConfirmAndQuitAlertMessage" = "Ali želite zapreti upravljalca tunelov ali končati Warren v celoti?";
 "macConfirmAndQuitAlertInfo" = "Če zaprete upravljalca tunelov, bo Warren še naprej na voljo preko ikone v meniju.";
-"macConfirmAndQuitInfoWithActiveTunnel (%@)" = "Če zaprete upravljalca tunelov, bo Warren še naprej na voljo preko ikone v meniju.\n\nPomnite: če zaprete Warren bo trenutni aktiven tunel (\"%@\") ostal aktiven dokler ga ne deaktivirate preko te aplikacije ali preko omrežne plošče v sistemskih nastavitvah.";
 "macConfirmAndQuitAlertQuitWireGuard" = "Končaj Warren";
 "macConfirmAndQuitAlertCloseWindow" = "Zapri upravljalca tunelov";
-
-"macAppExitingWithActiveTunnelMessage" = "Warren se končuje z aktivnim tunelom";
-"macAppExitingWithActiveTunnelInfo" = "Tunel bo ostal aktiven po izhodu. Lahko ga onemogočite po ponovnem odprtju aplikacije ali preko omrežne plošče v sistemskih nastavitvah.";
 
 // Mac tooltip
 
@@ -426,19 +267,6 @@
 "macLogButtonTitleClose" = "Zapri";
 "macLogButtonTitleSave" = "Shrani …";
 
-// Mac unusable tunnel view
-
-"macUnusableTunnelMessage" = "Konfiguracije za ta tunel ni bilo mogoče najti verigi ključev.";
-"macUnusableTunnelInfo" = "V primeru, da je tunel ustvaril drug uporabnik, lahko tunel vidi, uredi ali aktivira le tisti uporabnik.";
-"macUnusableTunnelButtonTitleDeleteTunnel" = "Izbriši tunel";
-
-// Mac App Store updating alert
-
-"macAppStoreUpdatingAlertMessage" = "App Store bi rad posodobil Warren";
-"macAppStoreUpdatingAlertInfoWithOnDemand (%@)" = "Onemogočite aktivacijo na zahtevo za tunel \"%@\", ga deaktivirajte in nadaljujte posodobitev iz trgovine App Store.";
-"macAppStoreUpdatingAlertInfoWithoutOnDemand (%@)" = "Prosimo deaktivirajte tunel \"%@\" in nadaljuje posodobitev v trgovini App Store.";
-
 // Donation
 
-"donateLink" = "♥ Donirajte projektu WireGuard";
 "macTunnelsMenuTitle" = "Tunnels";
