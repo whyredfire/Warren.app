@@ -49,7 +49,7 @@ for binary in Sparkle Autoupdate Updater.app/Contents/MacOS/Updater \
     lipo "$FRAMEWORK/$binary" -thin arm64 -output "$FRAMEWORK/$binary"
 done
 cp -R Sources/Warren/UI/macOS/Resources/ Sources/Warren/*.lproj "$APP/Contents/Resources/"
-for license in "WireGuard:COPYING" "Tailscale:Sources/WireGuardHelper/internal/tailscale/LICENSE" \
+for license in "WireGuard:LICENSE" "Tailscale:Sources/WireGuardHelper/internal/tailscale/LICENSE" \
     "wireguard-go:Sources/WireGuardHelper/internal/bind/LICENSE"; do
     printf '%s\n\n%s\n\n\n' "${license%%:*}" "$(cat "${license#*:}")"
 done > "$APP/Contents/Resources/Acknowledgements.txt"
