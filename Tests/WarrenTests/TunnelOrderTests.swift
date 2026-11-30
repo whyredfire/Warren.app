@@ -41,3 +41,11 @@ func arrows(rows: [Int], offset: Int, result: [String]) {
     let stored: [(name: String, position: Int?)] = [("old", nil), ("b", 1), ("Zed", nil), ("a", 0), ("c", 1)]
     #expect(stored.sorted(by: TunnelsManager.isInListOrder).map(\.name) == ["a", "b", "c", "old", "Zed"])
 }
+
+@Test func savingKeepsUnreadableTunnelsUnlessTheirNameIsTaken() {
+    let tunnel = { (config: String, position: Int?) in TunnelStore.Tunnel(config: config, isSplitDNSEnabled: false, position: position) }
+    let stored = TunnelsManager.storedTunnels([("b", tunnel("new b", nil)), ("a", tunnel("a", nil))],
+                                              unreadable: ["b": tunnel("old b", 0), "y": tunnel("y", 5), "x": tunnel("x", 1)])
+    #expect(stored.mapValues(\.config) == ["b": "new b", "a": "a", "x": "x", "y": "y"])
+    #expect(stored.mapValues(\.position) == ["b": 0, "a": 1, "x": 2, "y": 3])
+}

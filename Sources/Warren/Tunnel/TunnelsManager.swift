@@ -366,10 +366,18 @@ class TunnelsManager {
             guard let wantsOn = tunnel.onDemand?.wantsTunnel(on: network) else { continue }
             if wantsOn && tunnel.status == .inactive, let configuration = tunnel.tunnelConfiguration {
                 wg_log(.info, message: "Turning on tunnel '\(tunnel.name)' for this network")
-                let activation = activate(tunnel, with: configuration, canInstallHelper: false)
+                let firstActivation = activate(tunnel, with: configuration, canInstallHelper: false)
+                // Right after joining a network, the endpoint's name may not resolve yet, so try again for a minute.
                 Task {
-                    if let error = await activation.value {
+                    var activation = firstActivation
+                    for attempt in 1...5 {
+                        guard let error = await activation.value else { return }
                         wg_log(.error, message: "Turning on tunnel '\(tunnel.name)' for this network failed: \(error.localizedDescription)")
+                        try? await Task.sleep(for: .seconds(15))
+                        // Not after the network or the rule changed, or the tunnel was removed or turned on meanwhile.
+                        guard attempt < 5, currentNetwork == network, tunnels.contains(tunnel), tunnel.status == .inactive,
+                              tunnel.onDemand?.wantsTunnel(on: network) == true, let configuration = tunnel.tunnelConfiguration else { return }
+                        activation = activate(tunnel, with: configuration, canInstallHelper: false)
                     }
                 }
             } else if !wantsOn && (tunnel.status == .active || tunnel.status == .activating) {
@@ -464,22 +472,33 @@ class TunnelsManager {
     }
 
     private func save() throws {
-        // The unreadable tunnels stay stored, unless a tunnel took their name.
-        var stored = unreadableTunnels
-        for (position, tunnel) in tunnels.enumerated() {
-            guard let configuration = tunnel.tunnelConfiguration else { continue }
-            stored[tunnel.name] = TunnelStore.Tunnel(config: configuration.asWgQuickConfig(), isSplitDNSEnabled: tunnel.isSplitDNSEnabled,
-                                                     position: position, onDemand: tunnel.onDemand)
+        let readable = tunnels.compactMap { tunnel in
+            tunnel.tunnelConfiguration.map {
+                (name: tunnel.name, tunnel: TunnelStore.Tunnel(config: $0.asWgQuickConfig(), isSplitDNSEnabled: tunnel.isSplitDNSEnabled,
+                                                               onDemand: tunnel.onDemand))
+            }
         }
-        // The unreadable tunnels go after the others.
-        let unreadable = unreadableTunnels.filter { name, _ in !tunnels.contains { $0.name == name } }.sorted {
-            Self.isInListOrder(($0.key, $0.value.position), ($1.key, $1.value.position))
+        try TunnelStore.save(Self.storedTunnels(readable, unreadable: unreadableTunnels))
+        unreadableTunnels = unreadableTunnels.filter { name, _ in !tunnels.contains { $0.name == name } }
+    }
+
+    /// What `save()` stores: the tunnels in list order, then the unreadable ones, which stay stored
+    /// unless a tunnel took their name.
+    nonisolated static func storedTunnels(_ tunnels: [(name: String, tunnel: TunnelStore.Tunnel)],
+                                          unreadable: [String: TunnelStore.Tunnel]) -> [String: TunnelStore.Tunnel] {
+        var stored = [String: TunnelStore.Tunnel]()
+        for (position, (name, tunnel)) in tunnels.enumerated() {
+            stored[name] = tunnel
+            stored[name]?.position = position
         }
-        for (offset, name) in unreadable.map(\.key).enumerated() {
+        let kept = unreadable.filter { stored[$0.key] == nil }.sorted {
+            isInListOrder(($0.key, $0.value.position), ($1.key, $1.value.position))
+        }
+        for (offset, (name, tunnel)) in kept.enumerated() {
+            stored[name] = tunnel
             stored[name]?.position = tunnels.count + offset
         }
-        try TunnelStore.save(stored)
-        unreadableTunnels = unreadableTunnels.filter { name, _ in !tunnels.contains { $0.name == name } }
+        return stored
     }
 
     private func connectHelper(canInstall: Bool) async throws {
