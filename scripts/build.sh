@@ -4,13 +4,18 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-APP_ID="${APP_ID:-dev.whyredfire.warren}"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
-HELPER_LABEL="$APP_ID.helper"
+HELPER_LABEL="dev.whyredfire.warren.helper"
 APP="build/Warren.app"
 HELPER="$APP/Contents/Library/LaunchServices/$HELPER_LABEL"
 VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Sources/Warren/UI/macOS/Info.plist)"
 BUILD="$(git rev-list --count HEAD)"
+# The app reinstalls the helper when their versions differ, so a bump must change both.
+HELPER_VERSION="$(sed -n 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"\([0-9]*\)"$/\1/p' Sources/WireGuardHelper/main.go)"
+if [ -z "$HELPER_VERSION" ] || ! grep -q "static let version = \"$HELPER_VERSION\"" Sources/Warren/Tunnel/HelperClient.swift; then
+    echo "The helper's version in main.go and HelperClient.swift differ" >&2
+    exit 1
+fi
 GO_VERSION="$(cd Sources/WireGuardHelper && go list -m -f '{{.Version}}' golang.zx2c4.com/wireguard | sed 's/.*-//' | cut -c1-8)"
 
 swift build -c release --arch arm64 --product Warren
@@ -32,7 +37,7 @@ fi
     CGO_CFLAGS=-mmacosx-version-min=26.0 CGO_LDFLAGS=-mmacosx-version-min=26.0 \
     go build -trimpath -ldflags=-w -o "$OLDPWD/$HELPER" .)
 
-sed -e "s/\$(APP_ID_MACOS)/$APP_ID/g" -e "s/\$(VERSION_ID)/$BUILD/g" -e "s/\$(WIREGUARD_GO_VERSION)/$GO_VERSION/g" \
+sed -e "s/\$(VERSION_ID)/$BUILD/g" -e "s/\$(WIREGUARD_GO_VERSION)/$GO_VERSION/g" \
     Sources/Warren/UI/macOS/Info.plist > "$APP/Contents/Info.plist"
 cp "$BIN/Warren" "$APP/Contents/MacOS/"
 mkdir -p "$APP/Contents/Frameworks"
