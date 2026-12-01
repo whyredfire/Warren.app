@@ -1,0 +1,28 @@
+{
+  "name": "warren-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bunx --bun vite",
+    "build": "bunx --bun vite build",
+    "preview": "bunx --bun vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "ultracite check",
+    "format": "ultracite fix"
+  },
+  "dependencies": {
+    "@solidjs/web": "^2.0.4",
+    "solid-js": "^2.0.4"
+  },
+  "devDependencies": {
+    "@interfere/landmines": "^0.3.1",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.4",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "tailwindcss": "^4.3.4",
+    "typescript": "^7.0.2",
+    "ultracite": "^8.3.1",
+    "vite": "^8.3.6"
+  }
+}
